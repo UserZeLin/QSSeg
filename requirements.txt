@@ -1,0 +1,9 @@
+numpy
+pandas
+rasterio
+opencv-python
+torch
+torch-geometric
+scikit-learn
+joblib
+gdal

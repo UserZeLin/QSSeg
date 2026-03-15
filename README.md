@@ -12,15 +12,6 @@ This folder is a publication-ready subset of the code used in the paper workflow
 - `fill_GDAL.py`: fills each superpixel with the class sampled from a predicted raster and writes GeoTIFF output.
 - `gcn_common.py`: shared feature extraction and graph construction utilities for the GCN stage.
 
-## Mapping from the original project
-
-- Original `Codes/quadtree_vslic.py` -> `paper_release/quadtree_vslic.py`
-- Original `GCN/Code/GCN_superpixel_04.py` -> `paper_release/GCN_superpixel_04.py`
-- Original `GCN/Code/GCN_inference.py` -> `paper_release/GCN_inference.py`
-- Original `FR_AlphaEarth_classify/train_ae64_rf.py` -> `paper_release/train_ae64_rf.py`
-- Original `FR_AlphaEarth_classify/train_ae64_classifier.py` -> `paper_release/train_ae64_classifier.py`
-- Original `Codes/fill_GDAL.py` -> `paper_release/fill_GDAL.py`
-
 ## Workflow
 
 1. Run `quadtree_vslic.py` on RGB imagery to produce superpixel labels.

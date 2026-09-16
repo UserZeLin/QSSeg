@@ -1,84 +1,77 @@
-# ROI2 Map Pipeline
+# Adaptive Q-gSLIC Semantic Mapping
 
-This folder is a publication-ready subset of the code used in the paper workflow. It reorganizes the core scripts into a single place, removes machine-specific hardcoded paths, and exposes each stage as a command-line script.
+Compact source release of the proposed object-based mapping pipeline:
 
-## Included scripts
+1. variance-guided quadtree decomposition;
+2. GPU variable-scale SLIC with memory-bounded assignment;
+3. feature-aware connectivity cleanup;
+4. scene graph construction and conservative GraphSAGE filtering;
+5. core-region AlphaEarth aggregation and lightweight MLP classification;
+6. object-level semantic projection.
 
-- `quadtree_vslic.py`: quadtree-initialized variable-scale SLIC superpixel segmentation for RGB GeoTIFFs.
-- `GCN_superpixel_04.py`: GraphSAGE training for road vs. non-road superpixel classification.
-- `GCN_inference.py`: GraphSAGE inference that exports road masks from superpixel graphs.
-- `train_ae64_rf.py`: Random Forest training on 64-dimensional AlphaEarth embeddings.
-- `train_ae64_classifier.py`: MLP baseline on the same AE64 embeddings.
-- `fill_GDAL.py`: fills each superpixel with the class sampled from a predicted raster and writes GeoTIFF output.
-- `gcn_common.py`: shared feature extraction and graph construction utilities for the GCN stage.
+This is a **code-only** repository. Images, AlphaEarth embeddings, labels,
+checkpoints, and experiment outputs are intentionally excluded.
 
-## Workflow
+## Repository layout
 
-1. Run `quadtree_vslic.py` on RGB imagery to produce superpixel labels.
-2. Train the road/non-road GCN with `GCN_superpixel_04.py`.
-3. Run `GCN_inference.py` to predict road masks on new image tiles.
-4. Train the species classifier on AE64 embeddings with `train_ae64_rf.py`.
-5. Use `fill_GDAL.py` to transfer predicted class values back to the superpixel polygons and export the final GeoTIFF.
-
-## Data conventions
-
-- Image tiles are GeoTIFF files.
-- For the GCN training script, the first 3 bands are RGB and one extra band stores pixel labels.
-- Superpixel rasters are named `<stem>_slic.tif`.
-- AE64 training tables are CSV files with 64 feature columns named `A00` to `A63` and one `label` column.
-
-## Example commands
-
-### 1. Superpixel segmentation
-
-```bash
-python quadtree_vslic.py ^
-  --input data/tiles/tile_001.tif ^
-  --output_labels outputs/quadtree/tile_001_slic.tif ^
-  --output_vis outputs/quadtree/tile_001_vis.tif
+```text
+run_inference.py
+src/adaptive_qgslic/
+  object_generator.py        optimized quadtree-vSLIC pipeline
+  quadtree_vslic*.py         reference and CUDA computational cores
+  graph_cpu.py               CPU graph builder
+  graph_cuda.py              CUDA graph builder
+  models.py                  GraphSAGE and MLP inference
+  semantic.py                core aggregation and output fusion
+  pipeline.py                end-to-end inference
+  cli.py                     command-line interface
+tests/
 ```
 
-### 2. Train the road GCN
+## Installation
+
+Python 3.10 or newer and a PyTorch installation compatible with the local CUDA
+runtime are recommended.
 
 ```bash
-python GCN_superpixel_04.py ^
-  --img_dir data/gcn/train_tiles ^
-  --sp_dir data/gcn/superpixels ^
-  --model_path outputs/gcn/gcn_model.pt ^
-  --pred_dir outputs/gcn/train_predictions
+python -m venv .venv
+python -m pip install -r requirements.txt
 ```
 
-### 3. GCN inference
+## Inference
 
 ```bash
-python GCN_inference.py ^
-  --img_dir data/gcn/infer_tiles ^
-  --sp_dir data/gcn/superpixels ^
-  --model_path outputs/gcn/gcn_model.pt ^
-  --out_dir outputs/gcn/infer_predictions
+python run_inference.py \
+  --rgb path/to/vhr_rgb.tif \
+  --alphaearth path/to/alphaearth_64d.tif \
+  --gcn-checkpoint path/to/gcn_model.pt \
+  --mlp-checkpoint path/to/ae64_mlp.pt \
+  --output-dir outputs/roi2 \
+  --device cuda
 ```
 
-### 4. Train the AE64 Random Forest
+The command writes `objects.tif`, `agricultural_mask.tif`,
+`semantic_map.tif`, and `run_metadata.json`.
 
-```bash
-python train_ae64_rf.py ^
-  --csv data/ae64/train.csv ^
-  --out_dir outputs/ae64_rf
-```
+The default parameters reproduce the current ROI2 I2 configuration. The
+four-level quadtree presplit is an ROI2-verified acceleration. For a new scene,
+use `--presplit-depth 0` unless the mandatory top-level splits have been
+verified independently.
 
-### 5. Fill superpixels with predicted classes
+The GCN probability is now used as a conservative agricultural gate and the
+MLP prediction is used as the transmitted object's semantic class. This avoids
+the disconnected benchmarking path in which both networks were timed but their
+outputs were not used in the final raster.
 
-```bash
-python fill_GDAL.py ^
-  --labels_dir data/gcn/superpixels ^
-  --class_map outputs/ae64_rf/predicted_map.tif ^
-  --out_dir outputs/final_map ^
-  --mask_map outputs/gcn/infer_predictions/mosaic.tif ^
-  --preserve_value 255
-```
+## Parameters and external inputs
 
-## Notes for GitHub release
+With the current checkpoints, the downstream GCN and MLP contain 10,049 and
+18,591 learned values, respectively (28,640 total). This count excludes the
+external AlphaEarth embedding generator because the pipeline consumes a
+precomputed embedding GeoTIFF. Do not describe 0.02864 M as the parameter count
+of an end-to-end AlphaEarth foundation model.
 
-- Add a project-level `.gitignore` so large rasters, checkpoints, and temporary outputs are not committed.
-- Replace local dataset names in the examples with the public dataset paths you want to document.
-- If you publish trained weights, document the exact training split and preprocessing settings.
+## Third-party boundary
+
+The project uses the pixel-parallel/local-candidate idea described by gSLICr,
+but does not include or call the gSLICr repository. See [NOTICE.md](NOTICE.md).

@@ -2,7 +2,7 @@
 
 [English README](README.md) · [英文 Notebook](notebooks/01_end_to_end_demo_en.ipynb) · [中文 Notebook](notebooks/01_end_to_end_demo.ipynb) · [完整目录](DIRECTORY.md)
 
-这是**首次部署发布版**：Notebook输出留空，不附带已生成的预测、分区、指标或运行报告。运行代码后才会生成结果；`assets/`中的PNG仅作为README静态示意图。
+这是**首次部署发布版**：Notebook输出留空，不附带已生成的预测、分区、指标或运行报告。运行代码后才会生成结果；`assets/`中的图片仅作为README静态示意图。
 
 ## 总流程
 

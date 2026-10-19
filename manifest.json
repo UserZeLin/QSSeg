@@ -13,14 +13,14 @@
       "sha256": "5c1b85ab5bee0d58f4eb72dc088d7986709bf3edf974f28e1cdc7c0bcebf21ee"
     },
     {
+      "path": "assets/framework6.jpg",
+      "bytes": 4218203,
+      "sha256": "92579cd32b545c075064c4dd1100ac34aaa23633a9816b73c504be968c87f5bf"
+    },
+    {
       "path": "assets/usa_a_reference_demo.png",
       "bytes": 1426529,
       "sha256": "1530108e48dbcd3583428fe121ae88c27b269660cef5869cf33b2cc36b328652"
-    },
-    {
-      "path": "assets/workflow.png",
-      "bytes": 38960,
-      "sha256": "48b024c2d5b6fb008bb8e054c40762943f768a79be98985f7210591b3f5f89e5"
     },
     {
       "path": "config/regions.json",
@@ -114,13 +114,13 @@
     },
     {
       "path": "DIRECTORY.md",
-      "bytes": 2835,
-      "sha256": "5a37607110d3d67138bfa3acb14b456082ec56b73efaacc19be1d6a783062096"
+      "bytes": 2832,
+      "sha256": "9e50821c824a3be2299617a727077a5694b31280a573fa10d65d01610da8ba8f"
     },
     {
       "path": "docs/MODEL_CARDS.md",
-      "bytes": 3837,
-      "sha256": "01bc20cc59b183930da847459663fade1ca659b6ae9ef85af6f5c3c7f5875a31"
+      "bytes": 3840,
+      "sha256": "e0f6014f68d4bf4dc2c3f0028a0a2eee583a15f2852492013ddfa38c213f4cbc"
     },
     {
       "path": "docs/source_provenance.json",
@@ -324,13 +324,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 5027,
-      "sha256": "39d877a7819adf396399fc485b1895b4218897f6e8e88e80e685adb6d3fdd7e0"
+      "bytes": 5031,
+      "sha256": "945ab86b40c2267677bd7e6a037d8474557cd4dd4baefbe74ead3f998ed440fa"
     },
     {
       "path": "README.zh-CN.md",
-      "bytes": 4539,
-      "sha256": "3902594fd0f8f2a8c981648229a6fa5dbe4801742f5a57ae7635b918ec017cf3"
+      "bytes": 4544,
+      "sha256": "97e1f3962044bb5236da5001c48f916fc8d25e3e49a2e1d2a9e3038500ccab4c"
     },
     {
       "path": "requirements-notebook.txt",
@@ -364,8 +364,8 @@
     },
     {
       "path": "scripts/verify_bundle.py",
-      "bytes": 5097,
-      "sha256": "2b056d8a5ef989113625f0c8b7b209e579cb58f458eed36a49c29d8e260da138"
+      "bytes": 5101,
+      "sha256": "8b80e73fcc7eea760b5d7435c649dddca8dd89e3c568dc27e2ec12427d24f030"
     },
     {
       "path": "src/qgslic_demo/__init__.py",
@@ -438,7 +438,7 @@
       "sha256": "f8d25f60dfff3411018e79159f93f3f1acbb5ef70b285777a810046fb2bcb3fd"
     }
   ],
-  "total_bytes": 98985831,
+  "total_bytes": 103165087,
   "excluded_directories": [
     ".git",
     ".ipynb_checkpoints",

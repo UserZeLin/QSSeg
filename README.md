@@ -2,7 +2,7 @@
 
 [English notebook](notebooks/01_end_to_end_demo_en.ipynb) · [中文 Notebook](notebooks/01_end_to_end_demo.ipynb) · [中文说明](README.zh-CN.md) · [Directory guide](DIRECTORY.md)
 
-This is a **clean deployment release**: notebook outputs are cleared, and no generated predictions, partitions, metrics or run reports are included. Results are created only after you run the code. The PNGs in `assets/` are static README illustrations.
+This is a **clean deployment release**: notebook outputs are cleared, and no generated predictions, partitions, metrics or run reports are included. Results are created only after you run the code. The images in `assets/` are static README illustrations.
 
 ## Workflow
 

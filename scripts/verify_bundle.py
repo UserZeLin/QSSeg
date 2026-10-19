@@ -50,12 +50,12 @@ def main():
             assert all(c.get('execution_count') is None and c.get('outputs',[])==[] for c in code),path.name
         else:assert all(o['output_type']!='error' for c in code for o in c.get('outputs',[])),path.name
         notebooks.append(path.name)
-    assert {p.name for p in (ROOT/'assets').iterdir() if p.is_file()}=={'workflow.png','usa_a_reference_demo.png'}
+    assert {p.name for p in (ROOT/'assets').iterdir() if p.is_file()}=={'framework6.jpg','usa_a_reference_demo.png'}
     if not args.outputs:
         for directory in ['demo_outputs','outputs','evaluation/expected']:
             assert not any(p.is_file() for p in (ROOT/directory).rglob('*')),'Generated outputs must not ship: '+directory
         print(json.dumps(dict(status='PASS',mode='clean_deployment',manifest_files=len(manifest['files']),
-            notebooks_cleared=notebooks,packaged_predictions=0,readme_static_pngs=2),indent=2))
+            notebooks_cleared=notebooks,packaged_predictions=0,readme_static_images=2),indent=2))
         return
     verified=[]
     for summary_path in sorted((ROOT/'demo_outputs').rglob('summary.json')):

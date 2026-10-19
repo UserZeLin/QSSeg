@@ -24,7 +24,7 @@ QSSeg/
 ├── weights/                         Four frozen regional GCN/MLP checkpoints
 ├── config/                          Segmentation and checkpoint settings
 ├── evaluation/                      Input-only scoring data and fresh runner
-├── assets/                          Only two static README PNGs
+├── assets/                          Two static README images
 ├── docs/                            Model identities, origins and dependencies
 └── manifest.json                    SHA256 inventory of release inputs/code
 ```

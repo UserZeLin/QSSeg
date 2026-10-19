@@ -1,0 +1,238 @@
+{
+  "method": "QGSLIC_GPV_MTD_K481_ISLAND64",
+  "processing_extent": "Each 2048x2048 image independently, at native resolution",
+  "algorithm_functions": [
+    {
+      "source": "outputs/quadtree_gpv_lgd_mtd_usa_two2048/code/run_structural_qgslic.py",
+      "sha256": "b8e9a0992686dd66fb7f72fe6a8cb35a2fc14a2557ac86fe4a60b3c69fa472fc",
+      "functions": [
+        "descriptors"
+      ]
+    },
+    {
+      "source": "outputs/quadtree_gpv_lgd_mtd_usa_two2048/code/structural_qgslic_experiments.py",
+      "sha256": "d62f5210dd5dab251a0c419cb3b4b3b2722c213e9949253d345c58657e7eafce",
+      "functions": [
+        "priority",
+        "budget_tree"
+      ]
+    },
+    {
+      "source": "outputs/quadtree_gpv_lgd_mtd_usa_two2048/code/refine_structural_boundaries.py",
+      "sha256": "3d55ec833380b01b41c25498e4d2d7a360ff2057c519cc9652822a15ddfa34a7",
+      "functions": [
+        "refine"
+      ]
+    },
+    {
+      "source": "outputs/quadtree_gpv_lgd_mtd_usa_two2048/code/dispersion.py",
+      "sha256": "b01757084b58b1269b1304ad3bbfb24e831574090dfea6dd0211ee102d20ad68",
+      "copied_exactly": true
+    },
+    {
+      "source": "outputs/quadtree_gpv_lgd_mtd_usa_two2048/code/vendor/quadtree_vslic.py",
+      "sha256": "6dd494738dcd5e65333e28a491aa779f0e9efc6dc861a8e5ad75e92790f0d40d",
+      "packaged": "src/qgslic_demo/vendor/quadtree_vslic.py",
+      "packaged_sha256": "c5353148b2820ee4c6c239e014c2db3b7db1704137cb71638e0c2d57764e8e82"
+    },
+    {
+      "source": "outputs/quadtree_gpv_lgd_mtd_usa_two2048/code/vendor/quadtree_vslic_optimized.py",
+      "sha256": "67ed19a47130c687e820cd3424a539c9810104ca3ae5fc0d289c9f30c1fa5470",
+      "packaged": "src/qgslic_demo/vendor/quadtree_vslic_optimized.py",
+      "packaged_sha256": "67ed19a47130c687e820cd3424a539c9810104ca3ae5fc0d289c9f30c1fa5470"
+    }
+  ],
+  "inputs": [
+    {
+      "source": "github_export/qgslic-gcn-alphaearth-showcase/data/ROI2/rgb.tif",
+      "source_sha256": "b91e403e3d0b2b2bb19798adf6d21729a06c3cf61841648fbe594e9e44e1c747",
+      "packaged": "data/ROI2/rgb.tif",
+      "window": {
+        "row": 999,
+        "col": 0,
+        "height": 2048,
+        "width": 2048
+      },
+      "sha256": "f2e0da6134084441d02e571e850d69c626d42f7cb5c503b83daa32d1531d4226"
+    },
+    {
+      "source": "github_export/qgslic-gcn-alphaearth-showcase/data/ROI2/reference.tif",
+      "source_sha256": "a06682da56022f6469e9994851968df4ef5ab8dfdd25aa2dde36f135142598ea",
+      "packaged": "data/ROI2/reference.tif",
+      "window": {
+        "row": 999,
+        "col": 0,
+        "height": 2048,
+        "width": 2048
+      },
+      "sha256": "b291e965c06cd72433197a8430e6120ffb1d5d1979b19d0f08ea70d1186b41cd"
+    },
+    {
+      "source": "github_export/qgslic-gcn-alphaearth-showcase/data/ROI2/spatial_split.tif",
+      "source_sha256": "61e45169fa681a5fdf255799e573c10f40e373e9b0f1bae0f0eecb0c2e043024",
+      "packaged": "data/ROI2/spatial_split.tif",
+      "window": {
+        "row": 999,
+        "col": 0,
+        "height": 2048,
+        "width": 2048
+      },
+      "sha256": "0627312d99ebec685087e3b11d75062ffc015860eaf876f1d42e7ab8f9c83b4c"
+    },
+    {
+      "source": "github_export/qgslic-gcn-alphaearth-showcase/data/ROI2/alphaearth64.tif",
+      "source_sha256": "53eb6c383e1481aada23c57a361cf701ec38d1248885f10dbaa68b7be24bc5b9",
+      "packaged": "data/ROI2/alphaearth64.tif",
+      "native_window": [
+        44,
+        0,
+        95,
+        94
+      ],
+      "sha256": "0f8ca7b348ada13064fde6d2068582ed18adbb8ebf20147ce10b5265e3be51d8",
+      "note": "Native AE grid and band values preserved; one-cell halo for centroid fallback."
+    },
+    {
+      "source": "github_export/qgslic-gcn-alphaearth-showcase/data/USA_ROI1/rgb.tif",
+      "source_sha256": "53133d416c25b989357262d36bd4b65eb7086bcb10f7432dc2a50e734140eef7",
+      "packaged": "data/USA_A/rgb.tif",
+      "window": {
+        "row": 281,
+        "col": 88,
+        "height": 2048,
+        "width": 2048
+      },
+      "sha256": "e122b12fd7a50823f57fa1133daf4326e1cf7c55c41c9bc0c36874280736b143"
+    },
+    {
+      "source": "github_export/qgslic-gcn-alphaearth-showcase/data/USA_ROI1/reference.tif",
+      "source_sha256": "63ff900369ca329462581281f1a62b757d0adeee71816bf1c517146b370d5ffe",
+      "packaged": "data/USA_A/reference.tif",
+      "window": {
+        "row": 281,
+        "col": 88,
+        "height": 2048,
+        "width": 2048
+      },
+      "sha256": "dbea4228fd9b465393624edd6a8041c88bca270f33b24fdb82a90d4523ca840f"
+    },
+    {
+      "source": "github_export/qgslic-gcn-alphaearth-showcase/data/USA_ROI1/spatial_split.tif",
+      "source_sha256": "23c7da56a2652a37bf3449bd818614e636dce7118d479451cc53754ee396b879",
+      "packaged": "data/USA_A/spatial_split.tif",
+      "window": {
+        "row": 281,
+        "col": 88,
+        "height": 2048,
+        "width": 2048
+      },
+      "sha256": "25a9f3e33ebb8154197abdbd66a34bed9d86944d48b496d50a872019da815558"
+    },
+    {
+      "source": "github_export/qgslic-gcn-alphaearth-showcase/data/USA_ROI1/alphaearth64.tif",
+      "source_sha256": "5d006d89e23aa3d9ebfa48ee1e0ce5d90fd955df5fca999f86908ed26e4082f8",
+      "packaged": "data/USA_A/alphaearth64.tif",
+      "native_window": [
+        27,
+        8,
+        208,
+        207
+      ],
+      "sha256": "25cf06d7c5f40b80ea00a135711a17c669c0814f36e7c990f5227f4b861c19f6",
+      "note": "Native AE grid and band values preserved; one-cell halo for centroid fallback."
+    },
+    {
+      "source": "outputs/quadtree_gpv_lgd_mtd_usa_two2048/results/USA_A/QGSLIC_STRUCTURAL/parameters.json",
+      "source_sha256": "5f598e56f9a082b5d5d28ce53040fa5d1cc81091b20606b4553871188910c845",
+      "packaged": "data/USA_A/parameters.json",
+      "sha256": "5f598e56f9a082b5d5d28ce53040fa5d1cc81091b20606b4553871188910c845"
+    },
+    {
+      "source": "github_export/qgslic-gcn-alphaearth-showcase/data/USA_ROI1/rgb.tif",
+      "source_sha256": "53133d416c25b989357262d36bd4b65eb7086bcb10f7432dc2a50e734140eef7",
+      "packaged": "data/USA_B/rgb.tif",
+      "window": {
+        "row": 2782,
+        "col": 1139,
+        "height": 2048,
+        "width": 2048
+      },
+      "sha256": "bc5ccd48eee85aa088207eae05a97d0c95b89d4aa8e24258b10b8106caafbf55"
+    },
+    {
+      "source": "github_export/qgslic-gcn-alphaearth-showcase/data/USA_ROI1/reference.tif",
+      "source_sha256": "63ff900369ca329462581281f1a62b757d0adeee71816bf1c517146b370d5ffe",
+      "packaged": "data/USA_B/reference.tif",
+      "window": {
+        "row": 2782,
+        "col": 1139,
+        "height": 2048,
+        "width": 2048
+      },
+      "sha256": "dc986270909f7de4e9beb17477d5bf0621a68f4537f6b15fbaa5b429bf41eb03"
+    },
+    {
+      "source": "github_export/qgslic-gcn-alphaearth-showcase/data/USA_ROI1/spatial_split.tif",
+      "source_sha256": "23c7da56a2652a37bf3449bd818614e636dce7118d479451cc53754ee396b879",
+      "packaged": "data/USA_B/spatial_split.tif",
+      "window": {
+        "row": 2782,
+        "col": 1139,
+        "height": 2048,
+        "width": 2048
+      },
+      "sha256": "03203566224e2dcf80c938c193b1439db3082b733591f027606a037bd0935a4b"
+    },
+    {
+      "source": "github_export/qgslic-gcn-alphaearth-showcase/data/USA_ROI1/alphaearth64.tif",
+      "source_sha256": "5d006d89e23aa3d9ebfa48ee1e0ce5d90fd955df5fca999f86908ed26e4082f8",
+      "packaged": "data/USA_B/alphaearth64.tif",
+      "native_window": [
+        277,
+        113,
+        208,
+        207
+      ],
+      "sha256": "f02b119db7650fa5f7f1f1813098fb3ac41d98418f9b9cd930e72187a6e941c9",
+      "note": "Native AE grid and band values preserved; one-cell halo for centroid fallback."
+    },
+    {
+      "source": "outputs/quadtree_gpv_lgd_mtd_usa_two2048/results/USA_B/QGSLIC_STRUCTURAL/parameters.json",
+      "source_sha256": "5f598e56f9a082b5d5d28ce53040fa5d1cc81091b20606b4553871188910c845",
+      "packaged": "data/USA_B/parameters.json",
+      "sha256": "5f598e56f9a082b5d5d28ce53040fa5d1cc81091b20606b4553871188910c845"
+    }
+  ],
+  "weights": [
+    {
+      "source": "core_vhr_ae_others_pipeline/results_roi2_retention95/roi2_only/others_gcn.pt",
+      "source_sha256": "398844005c083c2af85d11608659098e83fc1aa7ea2c83020e719ee3c771a709",
+      "packaged": "weights/ROI2/others_gcn.pt",
+      "sha256": "1e68b8aa6f7382707d4fef9a138341212f7b54257bc5f2e136c919f7e4cedc1f",
+      "state_dict_tensors_unchanged": true
+    },
+    {
+      "source": "core_vhr_ae_others_pipeline/weights/baseline_core_mlp.pt",
+      "source_sha256": "bb596b8128957df83544b1c23bba092c049bf420b77ab352825a4da522652468",
+      "packaged": "weights/ROI2/core_mlp.pt",
+      "sha256": "b1115983dda9b44ecb1ed0ff70fc4753c667564e535b3ca7e6174db8086a4964",
+      "state_dict_tensors_unchanged": true
+    },
+    {
+      "source": "core_vhr_ae_others_pipeline/results_usa_roi1_retention95/gcn_candidates/usa_same_as_roi2/usa_only/others_gcn.pt",
+      "source_sha256": "6cbd07be181df47dd3ac012b814afb4b3df424d9ec03dfa817b787dc911d8b77",
+      "packaged": "weights/USA_ROI1/others_gcn.pt",
+      "sha256": "f8d25f60dfff3411018e79159f93f3f1acbb5ef70b285777a810046fb2bcb3fd",
+      "state_dict_tensors_unchanged": true
+    },
+    {
+      "source": "core_vhr_ae_others_pipeline/results_usa_roi1_retention95/semantic_candidates/mlp_same_as_roi2/classifier.pt",
+      "source_sha256": "489b795aaff3dd1e61ef42a8324cfec83d8bedd9eb637f94ee75cb5406df78f1",
+      "packaged": "weights/USA_ROI1/core_mlp.pt",
+      "sha256": "f93956d5623510d5a617b563b975dfbc272acf159205603b7fccb34c4b58ffc0",
+      "state_dict_tensors_unchanged": true
+    }
+  ],
+  "checkpoint_use": "Unchanged previously reproduced 85D weights transferred to new structural objects; no retraining or old metric reuse.",
+  "release_type": "clean_deployment; input data and weights only; no saved predictions or partitions"
+}

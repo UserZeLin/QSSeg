@@ -1,0 +1,6 @@
+# Preserve release bytes so SHA256 verification survives Git checkout on any OS.
+* -text
+*.tif binary
+*.pt binary
+*.npz binary
+*.png binary

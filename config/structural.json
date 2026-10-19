@@ -1,0 +1,61 @@
+{
+  "definition_status": "Operational score formulas supplied by user; threshold and histogram conventions below are explicit provisional defaults, not supplied original formulas.",
+  "initial_grid": 256,
+  "min_leaf": 64,
+  "max_depth": 8,
+  "threshold_multiplier": 0.75,
+  "global_threshold": "0.75 * arithmetic mean of valid initial-grid scores, frozen separately within each 2048 crop",
+  "local_threshold": "0.75 * score of the containing original initial-grid block, frozen; not recomputed from current parent/leaf",
+  "window_stride": 10,
+  "window_sizes": [
+    20,
+    40
+  ],
+  "window_membership": "center in leaf, x0 <= cx < x1 and y0 <= cy < y1; windows may cross leaf and initial-grid boundaries",
+  "support": "all pixels inside a crop with valid RGB masks; every window must be fully supported; no padding or neighboring-crop pixels",
+  "luminance_weights": [
+    0.2126,
+    0.7152,
+    0.0722
+  ],
+  "gradient_energy": "mean of gx^2+gy^2 over the common (W-1)x(W-1) forward-difference support",
+  "gradient_direction_range": "[0, 2*pi), 8 equal bins",
+  "gradient_flat_threshold": 0.0016009736880935803,
+  "gradient_flat_mass": "flat threshold per flat gradient sample; other samples weighted by magnitude",
+  "fft_direction_range": "[0, pi), 8 axial bins",
+  "fft_radial_edges": [
+    0,
+    0.25,
+    0.5,
+    0.75,
+    1.000000000001
+  ],
+  "fft_radius": "frequency radius divided by sqrt(0.5^2+0.5^2)",
+  "fft_flat_energy": 1.281558374983981e-06,
+  "fft_flat_mass": "one flat bin with mass eta_f=1/(12*255^2) if non-DC normalized spectral energy <= eta_f",
+  "fft_window": "subtract arithmetic mean first, multiply by separable symmetric Hann; exclude DC after FFT; power/(W^2*sum(Hann^2))",
+  "pooled_distribution": "normalize the sum of raw window histogram masses; arithmetic mean of window JS values; log2, no square root",
+  "minimum_windows": 4,
+  "NA_policy": "do not split when the requested leaf score or its frozen reference is N/A; never replace N/A by zero",
+  "slic_compactness": 20,
+  "slic_iterations": 6,
+  "seed_avoid_radius": 8,
+  "min_component_size": 25,
+  "boundary_tolerance_pixels": 2,
+  "regions": [
+    {
+      "name": "USA_A",
+      "row": 281,
+      "col": 88,
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "name": "USA_B",
+      "row": 2782,
+      "col": 1139,
+      "width": 2048,
+      "height": 2048
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "name": "ROI2",
+    "scene": "ROI2",
+    "row": 0,
+    "col": 0,
+    "height": 2048,
+    "width": 2048,
+    "source_window": {
+      "row": 999,
+      "col": 0,
+      "parent_height": 3453,
+      "parent_width": 5459
+    },
+    "selection": "Previously reference-selected display window; not an independent test"
+  },
+  {
+    "name": "USA_A",
+    "scene": "USA_A",
+    "row": 0,
+    "col": 0,
+    "height": 2048,
+    "width": 2048,
+    "source_window": {
+      "row": 281,
+      "col": 88,
+      "parent_height": 5005,
+      "parent_width": 3359
+    },
+    "selection": "Previously reference-selected display window; not an independent test"
+  },
+  {
+    "name": "USA_B",
+    "scene": "USA_B",
+    "row": 0,
+    "col": 0,
+    "height": 2048,
+    "width": 2048,
+    "source_window": {
+      "row": 2782,
+      "col": 1139,
+      "parent_height": 5005,
+      "parent_width": 3359
+    },
+    "selection": "Previously reference-selected display window; not an independent test"
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "kind": "GPV_MTD",
+  "seed_budget": 481,
+  "postprocess": "ISLAND64",
+  "tree_root": "full 2048x2048 image",
+  "min_leaf": 64,
+  "max_depth": 8,
+  "priority": "side * GPV/median_GPV * (0.2 + 0.8 * clip(MTD/median_MTD, 0, 3))",
+  "reference": "Medians over all 128px nodes of the complete tree; descriptor normalization only, not an initial segmentation grid",
+  "compactness": 20,
+  "iterations": 6,
+  "scale_min": 64,
+  "scale_max": 256,
+  "seed_avoid_radius": 8,
+  "min_component_size": 25,
+  "cleanup": "Remove components <=64 pixels only if component mean Lab to median 4-neighbor ring distance <=4; preserve thin structures with bbox long side >=12 and area/long_side<=3; refill by sigma1 Lab gradient watershed; no new labels"
+}

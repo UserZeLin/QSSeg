@@ -11,8 +11,7 @@
       "col": 0,
       "parent_height": 3453,
       "parent_width": 5459
-    },
-    "selection": "Previously reference-selected display window; not an independent test"
+    }
   },
   {
     "name": "USA_A",
@@ -26,8 +25,7 @@
       "col": 88,
       "parent_height": 5005,
       "parent_width": 3359
-    },
-    "selection": "Previously reference-selected display window; not an independent test"
+    }
   },
   {
     "name": "USA_B",
@@ -41,7 +39,6 @@
       "col": 1139,
       "parent_height": 5005,
       "parent_width": 3359
-    },
-    "selection": "Previously reference-selected display window; not an independent test"
+    }
   }
 ]

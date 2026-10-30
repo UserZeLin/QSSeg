@@ -1,15 +1,16 @@
-# Fresh evaluation after deployment
-
-This directory supplies evaluation **inputs and code**, not previous predictions or expected scores. RGB, native AE64, original GT, spatial splits and fixed scoring masks are retained. Partitions and predictions are recomputed from RGB with the frozen regional weights.
+# Evaluation
 
 ```bash
-python evaluation/run_evaluation.py
-# Or check a single window first:
-python evaluation/run_evaluation.py --window ROI2_TEST_r0_c0
+python evaluation/run_evaluation.py --profile coarsened
+python evaluation/run_evaluation.py --profile local16 --window ROI2_TEST_r0_c0
 ```
 
-Running creates `demo_outputs/evaluation/` with per-window predictions, confusion matrices, pooled gate-on/off metrics, core-sampling sensitivity, boundary diagnostics and the current run record. The output folder is ignored by Git and excluded from release archives. There are no assertions against undistributed local result files, and archived U-Net/DeepLabv3 predictions are not required.
+Results: `demo_outputs/evaluation/{profile}/`.
 
-The retained scoring protocol uses eight non-others classes in each region: ROI2 codes1--8; USA codes0,4,5,24,61,121,176,236. ROI2 plastic7 remains scored although the archived MLP has no output for it. USA0 is valid corn. Valid GT pixels rejected by the GCN remain errors. Unsupported classes receive zero in the fixed-class macro averages. The five predefined windows cover the archived spatial test support; these old regional checkpoints do not establish independent geographic transfer. This protocol is distinct from later shared-AE64 full-scene fitting experiments.
+Inputs and masks are listed in `windows.json` and `source_manifest.json`; checkpoints are listed in `weight_manifest.json`. Predictions are recomputed for the selected profile.
 
-Inputs and masks are listed in `windows.json`; weight identities are in `weight_manifest.json`. No predictions, saved superpixel partitions, metrics tables or previous verification reports are distributed. Any statistics users report must come from their own run and its saved configuration.
+The complete model vocabularies are scored: ROI2 classes 1–6 and 8; USA classes 0, 4, 5, 24, 61, 121, 176 and 236. USA class 0 is corn. GT others/NoData and ROI2 plastic 7 are ignored; rejected pixels on retained GT remain errors.
+
+A class with no GT and no prediction has undefined IoU/F1 (JSON null, displayed as N/A) and does not enter that macro average. A GT-absent class that is falsely predicted has IoU/F1=0 and remains included. AA averages recall over GT-supported classes. The full class list and confusion matrix are retained. Boundary CBIoU likewise averages only defined boundary unions. CC-F1 is a semantic connected-component proxy, not parcel-instance F1.
+
+These bundled example windows use their retained spatial masks. They are not a new geographic holdout, and their masks are not the manuscript's audited common-support masks. Full-scene descriptive scores must not be described as test scores. Use `--output-root PATH` to keep evaluation outputs separate from existing runs.

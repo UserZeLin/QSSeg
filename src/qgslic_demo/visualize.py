@@ -1,5 +1,6 @@
 """Single-image stage figures and multi-image comparisons for the README."""
 import io
+import json
 from pathlib import Path
 import numpy as np
 import rasterio
@@ -8,9 +9,17 @@ from rasterio.warp import reproject
 from rasterio.windows import Window
 import matplotlib.pyplot as plt
 from matplotlib.collections import LineCollection
-from matplotlib.patches import Patch,Rectangle
+from matplotlib.patches import Rectangle
 
 from .pipeline import crop,NODATA
+
+
+def image_panels(count):
+    fig,axes=plt.subplots(1,count,figsize=(6*count,6))
+    fig.subplots_adjust(left=0,right=1,bottom=0,top=1,wspace=.01,hspace=0)
+    axes=np.atleast_1d(axes)
+    for ax in axes:ax.set_axis_off()
+    return fig,axes
 
 USA_COLORS={0:(235,210,60),4:(230,135,50),5:(80,180,70),24:(190,135,50),61:(175,160,130),
             121:(140,140,140),176:(65,145,75),236:(190,115,195)}
@@ -33,6 +42,8 @@ def boundaries(labels):
     return result
 
 
+
+
 def ae_preview(scene,region):
     with rasterio.open(scene['folder']/scene['config']['alphaearth']) as f:
         cube=f.read([1,2,3]).astype(np.float32)
@@ -51,25 +62,9 @@ def ae_preview(scene,region):
 def stage_figure(scenes,regions,stage,output_root=None):
     count=len(regions)
     if not count:raise ValueError('Select at least one image to display.')
-    size=(8,8.9 if stage=='final' else 8.3) if count==1 else (5*count,6.1 if stage=='final' else 5.4)
-    fig,axes=plt.subplots(1,count,figsize=size,constrained_layout=True)
-    axes=np.atleast_1d(axes)
-    titles=dict(rgb='1. RGB inputs: fixed 2048 x 2048 display windows',
-        tree='2. GPV+MTD full-root budget tree: 481 seeds per 2048 crop',
-        superpixels='3. Structural QGSLIC + ISLAND64, computed inside each crop',
-        graph='5. Crop-local object graph; cross-split edges removed',
-        ae='4. AlphaEarth 64D inputs: first three bands for visualization only',
-        probability='6. GCN others scores: ROI2 threshold 0.8; USA threshold 0.25',
-        mask='7. GCN filter: RGB retained / red removed',
-        centers='8. Predicted class carried by a real pixel inside the object core',
-        final='9. Center classes filled by object ID; white = GCN removed')
-    if count==1:
-        scene=scenes[regions[0]['scene']]
-        titles['rgb']='1. RGB input: one 2048 x 2048 image'
-        titles['probability']=f"6. GCN others scores: threshold {scene['config']['threshold']}"
+    fig,axes=image_panels(count)
     for ax,region in zip(axes,regions):
         scene=scenes[region['scene']];rgb=crop(scene,region,scene['rgb'])
-        ax.set_title(region['name'],fontsize=12);ax.set_axis_off()
         if stage=='rgb':ax.imshow(rgb)
         elif stage=='ae':ax.imshow(ae_preview(scene,region))
         elif stage=='tree':
@@ -91,8 +86,7 @@ def stage_figure(scenes,regions,stage,output_root=None):
                 positions=np.column_stack([scene['centroid_x']-region['col'],scene['centroid_y']-region['row']])
                 ax.add_collection(LineCollection(positions[edge.T],colors='cyan',linewidths=.25,alpha=.7))
             elif stage=='probability':
-                im=ax.imshow(scene['probabilities'][ids],vmin=0,vmax=1,cmap='magma')
-                fig.colorbar(im,ax=ax,fraction=.04,pad=.02)
+                ax.imshow(scene['probabilities'][ids],vmin=0,vmax=1,cmap='magma')
             elif stage=='mask':
                 ax.imshow(rgb);removed=~scene['keep'][ids]
                 overlay=np.zeros((*ids.shape,4));overlay[removed]=[1.,0.,0.,.65];ax.imshow(overlay)
@@ -106,15 +100,10 @@ def stage_figure(scenes,regions,stage,output_root=None):
                     ax.scatter(xx[match],yy[match],s=4,color=np.array(rgb_code)/255)
             elif stage=='final':
                 ax.imshow(color_classes(scene,crop(scene,region,scene['final'])))
-                colors=ROI_COLORS if scene['config']['others_code']==9 else USA_COLORS
-                names=ROI_NAMES if scene['config']['others_code']==9 else USA_NAMES
-                handles=[Patch(color=np.array(colors[k])/255,label=names[k]) for k in scene['config']['semantic_classes']]
-                ax.legend(handles=handles,ncol=3,fontsize=6,loc='upper center',bbox_to_anchor=(.5,-.02),frameon=False)
         ax.set_xlim(-.5,2047.5);ax.set_ylim(2047.5,-.5)
-    fig.suptitle(titles[stage]+'\nDisplay crops may contain training and validation pixels; not an independent benchmark',fontsize=12)
     if output_root:
         folder=Path(output_root);folder.mkdir(parents=True,exist_ok=True)
-        fig.savefig(folder/(stage+'.png'),dpi=110,bbox_inches='tight',pad_inches=.15)
+        fig.savefig(folder/(stage+'.png'),dpi=110,bbox_inches='tight',pad_inches=0)
     return fig
 
 

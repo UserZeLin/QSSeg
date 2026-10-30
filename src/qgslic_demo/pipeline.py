@@ -17,14 +17,18 @@ import torch
 
 from . import features
 from .models import ObjectMLP,QuadtreeGCN,normalized_adjacency
-from .vendor import quadtree_vslic_optimized as qgslic
 
 NODATA=65535
 
 
-def configuration(root):
+def configuration(root,profile='coarsened'):
     root=Path(root)
-    return json.loads((root/'config/scenes.json').read_text(encoding='utf-8')),json.loads((root/'config/regions.json').read_text(encoding='utf-8'))
+    scenes=json.loads((root/'config/scenes.json').read_text(encoding='utf-8'))
+    profile=profile or 'coarsened'
+    profiles=json.loads((root/'config/profiles.json').read_text(encoding='utf-8'))
+    if profile not in profiles:raise ValueError('Available profile: coarsened')
+    for name,cfg in scenes.items():cfg.update(copy.deepcopy(profiles[profile][name]))
+    return scenes,json.loads((root/'config/regions.json').read_text(encoding='utf-8'))
 
 
 def load_scene(root,name,config):
@@ -34,7 +38,7 @@ def load_scene(root,name,config):
                 height=rgb.shape[0],width=rgb.shape[1])
 
 
-def input_figure(root,figure_path,model_region='auto',alphaearth_path=None):
+def input_figure(root,figure_path,model_region='auto',alphaearth_path=None,segmentation_profile=None):
     """Resolve one input path, recognizing bundled examples by pixels and grid.
 
     An exact PNG copy of a bundled RGB can inherit its known georeferencing.
@@ -50,7 +54,7 @@ def input_figure(root,figure_path,model_region='auto',alphaearth_path=None):
             raise ValueError('Input must have three uint8 RGB bands and size 2048x2048.')
         rgb=np.moveaxis(f.read([1,2,3]),0,-1);profile=f.profile.copy()
         if not np.all(f.read_masks([1,2,3])>0):raise ValueError('Input RGB contains invalid pixels.')
-    configs,_=configuration(root);matched=None
+    configs,_=configuration(root,segmentation_profile);matched=None
     for name,candidate in configs.items():
         with rasterio.open(root/candidate['data_dir']/candidate['rgb']) as f:
             same_grid=profile['crs'] is None or (profile['crs']==f.crs and profile['transform'].almost_equals(f.transform))
@@ -67,11 +71,22 @@ def input_figure(root,figure_path,model_region='auto',alphaearth_path=None):
         if model_region=='auto':raise ValueError('For a new image, set MODEL_REGION to ROI2 or USA and supply ALPHAEARTH_PATH.')
         if profile['crs'] is None:raise ValueError('A new image must be a georeferenced GeoTIFF. PNG can only reuse a recognized bundled image.')
         if alphaearth_path is None:raise ValueError('A new image requires its corresponding ALPHAEARTH_PATH (64 bands).')
-        cfg=copy.deepcopy(configs['ROI2' if model_region=='ROI2' else 'USA_A'])
-        cfg.update(rgb=str(path),split=None,frozen_objects=None,
-            segmentation_reference_kind='new_input_no_reference',split_role='new_image_inference',
-            source_window=dict(row=0,col=0,parent_height=2048,parent_width=2048),
-            coordinate_features='new-image normalized coordinates; transferred weights')
+        template_name='ROI2' if model_region=='ROI2' else 'USA_B'
+        cfg=copy.deepcopy(configs[template_name])
+        # Keep the exact coordinate semantics learned by the existing weights.
+        # For a different CRS, retain the old repository's explicit local-frame fallback.
+        template=load_scene(root,template_name,configs[template_name])
+        old=template['config']['source_window'];frame=dict(row=0,col=0,parent_height=2048,parent_width=2048)
+        coordinate_description='new-image normalized coordinates; different-CRS transfer, unvalidated'
+        if profile['crs']==template['profile']['crs']:
+            base=template['profile']['transform']
+            from affine import Affine
+            parent=base*Affine.translation(-old['col'],-old['row'])
+            col,row=(~parent)*(profile['transform'].c,profile['transform'].f)
+            frame=dict(row=float(row),col=float(col),parent_height=old['parent_height'],parent_width=old['parent_width'])
+            coordinate_description='original training-parent normalized coordinates; may be outside0..1'
+        cfg.update(rgb=str(path),split=None,
+            source_window=frame,coordinate_features=coordinate_description)
         scene=dict(root=root,name=path.stem,config=cfg,folder=root/cfg['data_dir'],
                    rgb=rgb,profile=profile,height=2048,width=2048)
     cfg=scene['config']
@@ -90,65 +105,29 @@ def input_figure(root,figure_path,model_region='auto',alphaearth_path=None):
 
 
 def quadtree(scene):
-    """RGB-only GPV+MTD budget tree, rooted at this native 2048 square."""
-    from . import structural
+    """Build the RGB-guided adaptive tree and initial seeds."""
+    from .segmentation import build_tree
     cfg=scene['config']['segmentation']
     descriptor_config=json.loads((scene['root']/'config/structural.json').read_text(encoding='utf-8'))
     assert scene['rgb'].shape==(2048,2048,3) and scene['rgb'].dtype==np.uint8
-    data=structural.descriptors(scene['rgb'],np.ones((2048,2048),bool),descriptor_config)
-    leaves,trace=structural.budget_tree(data,cfg['kind'],cfg['budget'])
-    tree=np.full((2048,2048),-1,np.int32);blocks=[]
-    for index,node in enumerate(leaves):
-        x0,y0,x1,y1=node['box'];tree[y0:y1,x0:x1]=index
-        blocks.append(qgslic.Block(x0,y0,x1,y1,max(x1-x0,y1-y0)))
-    lab=qgslic.rgb_to_lab(scene['rgb'])
-    clusters=qgslic.init_clusters(lab,blocks,qgslic.compute_grad_mag(lab[...,0]),
-        cfg['scale_min'],cfg['scale_max'],seed_avoid_r=cfg['seed_avoid_radius'])
-    assert np.all(tree>=0) and len(leaves)==cfg['budget']
-    scene.update(tree_blocks=np.array([n['box'] for n in leaves]),
-        initial_centers=np.array([[c.y,c.x] for c in clusters]),tree_map=tree,
-        structural_leaves=leaves,split_trace=trace,descriptor_references=data['references'],
-        lab=lab,clusters=clusters)
-    return dict(scene=scene['name'],method='GPV_MTD_K481_ISLAND64',working_shape=[2048,2048],
-        leaves=len(leaves),initial_centers=len(clusters),root=[0,0,2048,2048],
-        descriptor_references=data['references'])
+    gsd=abs(float(scene['profile']['transform'].a))
+    scene.update(build_tree(scene['rgb'],gsd,cfg,descriptor_config,backend=scene.get('backend','auto')))
+    return dict(scene=scene['name'],method=cfg['method'],working_shape=[2048,2048],
+        leaves=len(scene['clusters']),initial_centers=len(scene['clusters']),no_K_budget=True,
+        descriptor_references=scene['descriptor_references'],backend=scene['acceleration_backend'],
+        window_preparation_backend=scene['window_preparation_backend'])
 
 
-def segment(scene,recompute=False):
-    """Structural vSLIC + ISLAND64 on this crop, without neighboring pixels."""
-    from . import structural
-    cfg=scene['config']['segmentation']
-    frozen_name=scene['config'].get('frozen_objects')
-    frozen_path=scene['folder']/frozen_name if frozen_name else None
-    frozen=None
-    if frozen_path is not None and frozen_path.exists():
-        with rasterio.open(frozen_path) as f:frozen=f.read(1)
-    if recompute:
-        labels,_,diagnostics=qgslic.slic_variable_scale_optimized(scene['lab'],scene['clusters'],
-            m=cfg['compactness'],max_iters=cfg['iterations'],min_iters=2,label_change_tolerance=0.)
-        labels=qgslic.enforce_connectivity(labels,scene['lab'],min_comp_size=cfg['min_component_size'])
-        _,inverse=np.unique(labels,return_inverse=True);labels=inverse.reshape((2048,2048)).astype(np.int32)
-        labels=structural.refine(labels,scene['rgb'],cfg['postprocess'])
-    else:
-        if frozen is None:raise FileNotFoundError('No structural reference partition; run with --resegment first.')
-        labels=frozen;diagnostics={'mode':'saved structural partition, computed independently on this 2048 crop'}
-    unique,inverse=np.unique(labels,return_inverse=True);ids=inverse.reshape(labels.shape).astype(np.int32)
-    exact=None if frozen is None else bool(np.array_equal(ids,frozen))
-    if scene['config']['segmentation_reference_kind']=='user_specified_existing_result':
-        assert exact is True,'Structural partition differs from the user-specified reference result.'
-        with rasterio.open(scene['folder']/'quadtree_labels.tif') as f:
-            assert np.array_equal(scene['tree_map'],f.read(1)),'Budget tree differs from specified reference.'
-    scene.update(objects=ids,original_ids=unique,partition_exact=exact,segmentation_diagnostics=diagnostics)
-    cache=scene['root']/'cache'/scene['name'];cache.mkdir(parents=True,exist_ok=True)
-    write_raster(cache/'objects_structural.tif',ids,scene['profile'],None)
-    write_raster(cache/'quadtree_structural.tif',scene['tree_map'],scene['profile'],None)
-    with (cache/'initial_seeds.csv').open('w',newline='',encoding='utf-8') as f:
-        writer=csv.writer(f);writer.writerow(['seed','x','y','scale'])
-        writer.writerows((i,c.x,c.y,c.S) for i,c in enumerate(scene['clusters']))
-    (cache/'split_order.json').write_text(json.dumps(scene['split_trace'],indent=2),encoding='utf-8')
-    return dict(scene=scene['name'],nodes=len(unique),partition_exact=exact,
-        reference_kind=scene['config']['segmentation_reference_kind'],recomputed=recompute,
-        method='QGSLIC_STRUCTURAL',postprocess=cfg['postprocess'],processing_shape=[2048,2048])
+def segment(scene,recompute=True):
+    """Compute the current RGB partition; keep recompute for notebook compatibility."""
+    from .segmentation import partition
+    labels,diagnostics=partition(scene)
+    unique,inverse=np.unique(labels,return_inverse=True)
+    ids=inverse.reshape(labels.shape).astype(np.int32)
+    scene.update(objects=ids,original_ids=unique,partition_exact=None,
+                 segmentation_diagnostics=diagnostics)
+    return dict(scene=scene['name'],nodes=len(unique),recomputed=True,
+                method=scene['config']['segmentation']['method'],processing_shape=list(ids.shape))
 
 
 def extract_features(scene):
@@ -169,18 +148,25 @@ def extract_features(scene):
         scene['profile']['transform'],scene['profile']['crs'],cy,cx)
     fusion=np.column_stack([core_vhr,core_ae]).astype(np.float32)
     edge=features.build_edges(ids,8)
-    if scene['config'].get('split'):
+    if 'split_map_override' in scene:
+        split_map=np.asarray(scene['split_map_override'])
+        if split_map.shape!=ids.shape or not np.isin(split_map,[0,1,2,255]).all():
+            raise ValueError('Spatial split must match the crop and contain0/1/2 or invalid255')
+    elif scene['config'].get('split'):
         with rasterio.open(scene['folder']/scene['config']['split']) as f:split_map=f.read(1)
     else:split_map=np.zeros(ids.shape,np.uint8)
     yy=np.clip(np.rint(cy).astype(int),0,scene['height']-1);xx=np.clip(np.rint(cx).astype(int),0,scene['width']-1)
-    split=split_map[yy,xx]
-    safe=split[edge[0]]==split[edge[1]]
+    centroid_split=split_map[yy,xx]
+    fold_counts=np.stack([np.bincount(ids[split_map==k],minlength=n) for k in range(3)],1)
+    split=fold_counts.argmax(1).astype(np.int8)
+    split[fold_counts.max(1)!=area]=-1
+    safe=(split[edge[0]]>=0)&(split[edge[0]]==split[edge[1]])
     scene.update(area=area,centroid_y=cy,centroid_x=cx,core=core,features=fusion,full_vhr=full,ae=ae,
-        edge=edge,safe_edge=edge[:,safe],split=split,split_map=split_map,feature_names=names+ae_names,
+        edge=edge,safe_edge=edge[:,safe],split=split,centroid_split=centroid_split,split_map=split_map,feature_names=names+ae_names,
         feature_stats={**core_stats,**ae_stats})
     return dict(scene=scene['name'],shape=list(fusion.shape),directed_edges=edge.shape[1],
         safe_edges=int(safe.sum()),removed_cross_split_edges=int((~safe).sum()),
-        exact_training_features=False,model_use='unchanged weights transferred to new structural objects',**scene['feature_stats'])
+        graph_policy='same-partition edges; mixed-partition nodes self-only',**scene['feature_stats'])
 
 
 def gcn_filter(scene,device='cpu'):
@@ -291,16 +277,11 @@ def export_region(scene,region,output_root):
     fc=dict(type='FeatureCollection',name=region['name'],crs=dict(type='name',properties=dict(name=str(profile['crs']))),
         features=[dict(type='Feature',geometry=dict(type='Point',coordinates=[p['x'],p['y']]),properties=p) for p in points])
     (out/'centers.geojson').write_text(json.dumps(fc,ensure_ascii=False),encoding='utf-8')
-    fractions={label:float(np.mean(scene['split'][ids]==value)) for value,label in [(0,'train'),(1,'validation'),(2,'test')]}
-    if scene['config'].get('split_role')=='new_image_inference':fractions={'inference':1.0}
-    summary=dict(region=region['name'],scene=scene['name'],shape=list(final.shape),window=dict(row=region['row'],col=region['col']),
-        visible_objects=len(visible),retained_objects=int(scene['keep'][visible].sum()),
-        output_coverage=float(np.mean(final!=NODATA)),split_pixel_fractions=fractions,
-        threshold=scene['config']['threshold'],classes=scene['config']['semantic_classes'],
-        segmentation_method='GPV_MTD_K481_ISLAND64',processing_extent='independent native 2048x2048 crop',
-        source_window=scene['config']['source_window'],matches_structural_reference=scene['partition_exact'],
-        inference='Transferred existing 85D GCN/MLP weights; new features and graph; no old accuracy reuse',
-        interpretation=('New-image transferred inference; no accuracy reported.' if scene['config'].get('split_role')=='new_image_inference'
-                        else 'Previously selected display crop; includes training/validation; not independent test accuracy.'))
+    summary=dict(region=region['name'],scene=scene['name'],shape=list(final.shape),
+        window=dict(row=region['row'],col=region['col']),visible_objects=len(visible),
+        retained_objects=int(scene['keep'][visible].sum()),threshold=scene['config']['threshold'],
+        classes=scene['config']['semantic_classes'],initial_seeds=len(scene['initial_centers']),
+        segmentation_parameters=scene['config']['segmentation'],
+        source_window=scene['config']['source_window'])
     (out/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf-8')
     return summary

@@ -1,12 +1,10 @@
-"""Exact structural descriptor/tree/ISLAND64 functions from the selected experiment.
-Only package imports are adapted; no GT or old descriptor cache is read.
-"""
-import heapq
+"""Structural descriptors and connected-component cleanup."""
 import numpy as np
 import cv2
 from scipy import ndimage
 from skimage.measure import label
 from skimage.segmentation import watershed
+from .acceleration import sparse_watershed
 from .dispersion import Scores
 from .vendor import quadtree_vslic_optimized as vslic
 original=vslic.REFERENCE
@@ -29,29 +27,12 @@ def descriptors(rgb,support,cfg):
 def priority(node,ref,kind):
     area=np.sqrt(node['area'])
     g=max(0.,node['GPV'])/max(ref['GPV'],1e-12)
-    l=np.clip(node['LGD']/max(ref['LGD'],1e-12),0,3)
     t=np.clip(node['MTD']/max(ref['MTD'],1e-12),0,3)
-    if kind=='LAB':return area*node['LAB']/25.
-    if kind=='GPV_LGD':return area*g*(.2+.8*l)
     if kind=='GPV_MTD':return area*g*(.2+.8*t)
-    if kind=='FUSION':return area*np.sqrt(max(0.,node['LAB']/25.*g))*(.25+.375*l+.375*t)
     raise ValueError(kind)
 
-def budget_tree(data,kind,budget):
-    nodes=data['nodes'];ref=data['references'];leaves={0};queue=[];trace=[]
-    def offer(i):
-        if nodes[i]['children']:
-            p=float(priority(nodes[i],ref,kind))
-            if np.isfinite(p) and p>0:heapq.heappush(queue,(-p,i))
-    offer(0)
-    while queue and len(leaves)+3<=budget:
-        neg,i=heapq.heappop(queue);leaves.remove(i)
-        trace.append(dict(step=len(trace),node=i,priority=-neg,leaves_after=len(leaves)+4))
-        for c in nodes[i]['children']:leaves.add(c);offer(c)
-    selected=sorted([nodes[i] for i in leaves],key=lambda n:(n['box'][1],n['box'][0]))
-    return selected,trace
 
-def refine(ids,rgb,mode):
+def refine(ids,rgb,mode,accelerated=True):
     components=label(ids,background=-1,connectivity=1);areas=np.bincount(components.ravel());objects=ndimage.find_objects(components)
     feat=vslic.rgb_to_lab(rgb);markers=ids.astype(np.int32)+1
     cross=ndimage.generate_binary_structure(2,1)
@@ -78,7 +59,8 @@ def refine(ids,rgb,mode):
     smoothed=cv2.GaussianBlur(feat,(0,0),1.)
     dx=cv2.Sobel(smoothed,cv2.CV_32F,1,0,ksize=3);dy=cv2.Sobel(smoothed,cv2.CV_32F,0,1,ksize=3)
     elevation=np.sqrt(np.sum(dx*dx+dy*dy,axis=2))
-    result=watershed(elevation,markers,connectivity=1,compactness=0,watershed_line=False).astype(np.int32)-1
+    fill=sparse_watershed if accelerated else watershed
+    result=fill(elevation,markers,connectivity=1,compactness=0,watershed_line=False).astype(np.int32)-1
     assert result.min()>=0 and set(np.unique(result)).issubset(set(np.unique(ids)))
     _,inv=np.unique(result,return_inverse=True)
     return inv.reshape(ids.shape).astype(np.int32)

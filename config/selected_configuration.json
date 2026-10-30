@@ -1,9 +1,0 @@
-{
-  "kind": "GPV_MTD",
-  "budget": 481,
-  "repair": false,
-  "method": "QGSLIC_GPV_MTD_K481_ISLAND64",
-  "postprocess": "ISLAND64",
-  "raw_method": "QGSLIC_GPV_MTD_K481",
-  "selected_on": "USA_A only after two disclosed stages; locked before new USA_B runs"
-}

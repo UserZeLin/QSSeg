@@ -19,24 +19,35 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument('--resegment',action='store_true',default=True,
         help='Recompute from RGB (the default; no precomputed partitions are distributed)')
     parser.add_argument('--scene',choices=['all','ROI2','USA_A','USA_B'],default='all')
-    args=parser.parse_args();torch.set_num_threads(6);start=time.monotonic()
-    configs,regions=p.configuration(ROOT);scenes={};records=[]
-    for name,cfg in configs.items():
-        if args.scene!='all' and name!=args.scene:continue
-        context=p.load_scene(ROOT,name,cfg);scenes[name]=context
+    parser.add_argument('--profile',choices=['coarsened'],default='coarsened')
+    parser.add_argument('--backend',choices=['auto','cpu','cuda'],default='auto')
+    parser.add_argument('--workers',type=int,choices=range(1,7),default=1)
+    args=parser.parse_args();torch.set_num_threads(4);start=time.monotonic()
+    from qgslic_demo.execution import warmup,ordered_map
+    if args.workers>1:
+        import cv2
+        cv2.setNumThreads(1)
+        warmup(args.backend)
+    configs,regions=p.configuration(ROOT,args.profile);scenes={};records=[]
+    selected=[(name,cfg) for name,cfg in configs.items() if args.scene in ['all',name]]
+    def run_scene(item):
+        name,cfg=item;context=p.load_scene(ROOT,name,cfg);context['backend']=args.backend;stages=[]
         for function,kwargs in [(p.quadtree,{}),(p.segment,{'recompute':args.resegment}),(p.extract_features,{}),
             (p.gcn_filter,{}),(p.classify,{}),(p.extract_centers,{}),(p.fill_from_centers,{})]:
-            row=function(context,**kwargs);records.append(dict(stage=function.__name__,**row))
-            print(json.dumps(records[-1]),flush=True)
+            row=function(context,**kwargs);stages.append(dict(stage=function.__name__,**row))
+            print(json.dumps(stages[-1]),flush=True)
+        return name,context,stages
+    for name,context,stages in ordered_map(run_scene,selected,args.workers):
+        scenes[name]=context;records.extend(stages)
     shown=[r for r in regions if r['scene'] in scenes]
-    summaries=[p.export_region(scenes[r['scene']],r,ROOT/'demo_outputs') for r in shown]
+    output=ROOT/'demo_outputs'/args.profile;output.mkdir(parents=True,exist_ok=True)
+    summaries=[p.export_region(scenes[r['scene']],r,output) for r in shown]
     if len(shown)==3:
         for stage in ['rgb','tree','superpixels','graph','ae','probability','mask','centers','final']:
-            fig=v.stage_figure(scenes,shown,stage,ROOT/'demo_outputs/gallery_figures');plt.close(fig)
-        fig=v.workflow_figure(ROOT/'demo_outputs/gallery_figures');plt.close(fig)
-    result=dict(status='PASS',stages=records,regions=summaries,seconds=time.monotonic()-start,
-        interpretation='Display-only windows, not independent test metrics.')
-    (ROOT/'demo_outputs/run_verification.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
+            fig=v.stage_figure(scenes,shown,stage,output/'gallery_figures');plt.close(fig)
+        fig=v.workflow_figure(output/'gallery_figures');plt.close(fig)
+    result=dict(status='PASS',stages=records,regions=summaries,seconds=time.monotonic()-start,workers=args.workers)
+    (output/'run_verification.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps(dict(status='PASS',seconds=result['seconds'],regions=summaries)),flush=True)
 
 

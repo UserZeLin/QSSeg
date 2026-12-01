@@ -1,0 +1,75 @@
+{
+  "algorithm": "SHA256",
+  "files": [
+    {
+      "path": "dataset.json",
+      "bytes": 4097,
+      "sha256": "e7c8433d2ba6bf78fccd99a11ddeabe08697f56a50a698a2093330cd5c938edb"
+    },
+    {
+      "path": "evaluate.py",
+      "bytes": 4994,
+      "sha256": "0938f2f4f6dfc23e1d17b6017257d2aaba31760c4630b7ad8ce9d5e79cb3fffd"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1825,
+      "sha256": "328764465d24206c508fb13cc80ada91535a18904d9e139e8f6a73b260846990"
+    },
+    {
+      "path": "reference_metrics.json",
+      "bytes": 8750,
+      "sha256": "b6e28ec0cf026043504d9a50a3f032706d0a0491bc93f8ff7c97624e471a4f5a"
+    },
+    {
+      "path": "region_1/alphaearth64.tif",
+      "bytes": 659270,
+      "sha256": "38e733b73847729ca48faab76e25076079429cdb747b1425966f7989ccbfdf44"
+    },
+    {
+      "path": "region_1/prediction.tif",
+      "bytes": 20085,
+      "sha256": "e1e5b9d4fa449203695d73cb9f9df9b87b9b19c3052cb842103cccfe3d078c1f"
+    },
+    {
+      "path": "region_1/reference.tif",
+      "bytes": 18961,
+      "sha256": "dadac7ca8805e9c4ebf19764a12912655cb18f08a49502b598690aa4ab62c321"
+    },
+    {
+      "path": "region_1/rgb.tif",
+      "bytes": 1469523,
+      "sha256": "077e7f3b9f059554e3b1139c87f260cbb7f77dae8efc0df7e0d47492bcf5187e"
+    },
+    {
+      "path": "region_1/test_mask.tif",
+      "bytes": 6350,
+      "sha256": "0bbe72b54970cf1c485b4392c5552b7c9a6e9b022ee893257f08cddd3a7be340"
+    },
+    {
+      "path": "region_2/alphaearth64.tif",
+      "bytes": 632341,
+      "sha256": "4c8df9adeea03eb8bd8194010288525993c3ca0a099cf5e91a45a1edea975a2a"
+    },
+    {
+      "path": "region_2/prediction.tif",
+      "bytes": 18718,
+      "sha256": "cc3010b15dbe100c3070740d607aaa40dc15586fb25e7f7eecfdacb69bda5dc0"
+    },
+    {
+      "path": "region_2/reference.tif",
+      "bytes": 20232,
+      "sha256": "2d950982cdab1e027ebcf7cae877027d4f7d777189cafaabe4586473d8b1eb25"
+    },
+    {
+      "path": "region_2/rgb.tif",
+      "bytes": 1327235,
+      "sha256": "269bc97928f93a913d9ea307ca2a6f014ee6bcc4329118db0fda6429314e3ab2"
+    },
+    {
+      "path": "region_2/test_mask.tif",
+      "bytes": 6367,
+      "sha256": "0ac5d227bf809763a118bd5ffb4636bcfef599515b799d88e91c39214939dea1"
+    }
+  ]
+}

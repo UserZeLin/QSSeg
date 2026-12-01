@@ -11,13 +11,16 @@ from qgslic_demo import pipeline as p
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--rgb',required=True,type=Path);ap.add_argument('--alphaearth',required=True,type=Path)
-    ap.add_argument('--model-region',choices=['USA','ROI2'],required=True)
-    ap.add_argument('--profile',choices=['coarsened'],default='coarsened')
+    ap.add_argument('--model-region',choices=['ROI1','ROI2','ROI3'],required=True)
+    ap.add_argument('--profile',choices=['coarsened','proposed'],default=None)
     ap.add_argument('--backend',choices=['auto','cpu','cuda'],default='auto')
     ap.add_argument('--row',type=int);ap.add_argument('--col',type=int)
     ap.add_argument('--output',type=Path,default=ROOT/'demo_outputs/new_image')
-    args=ap.parse_args();torch.set_num_threads(4);rgb=args.rgb.resolve();ae=args.alphaearth.resolve()
+    args=ap.parse_args();args.profile=args.profile or ('proposed' if args.model_region=='ROI2' else 'coarsened');torch.set_num_threads(4);rgb=args.rgb.resolve();ae=args.alphaearth.resolve()
     args.output=args.output.expanduser().resolve()
+    if any(args.output.is_relative_to(ROOT/k) for k in ['data','weights','src','config','scripts','docs','notebooks','assets']):
+        ap.error('Write generated files outside repository inputs and sources')
+    if args.output==rgb or args.output==ae:ap.error('Output directory must not overwrite an input')
     if (args.row is None)!=(args.col is None):ap.error('Supply --row and --col together (zero-based pixels)')
     with rasterio.open(rgb) as f:
         if args.row is None and f.shape!=(2048,2048):ap.error('Large RGB requires explicit --row and --col')

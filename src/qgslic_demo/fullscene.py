@@ -16,11 +16,22 @@ def tile_starts(size):
 def predict(root,rgb_path,ae_path,model_region,output,split_path=None,backend='auto',workers=3,
             profile='coarsened',superpixel_path=None):
     started=time.perf_counter();root=Path(root).resolve();rgb_path=Path(rgb_path).resolve();ae_path=Path(ae_path).resolve()
-    output=Path(output).resolve();configs,_=p.configuration(root,profile)
-    if model_region not in ('ROI2','USA'):raise ValueError('model_region must be ROI2 or USA')
-    template='ROI2' if model_region=='ROI2' else 'USA_B';base=copy.deepcopy(configs[template]);frame=base['source_window']
+    output=Path(output).resolve()
+    reserved={rgb_path,ae_path}
+    if split_path is not None:reserved.add(Path(split_path).resolve())
+    for target in [output]+([Path(superpixel_path).resolve()] if superpixel_path else []):
+        if target in reserved:raise ValueError('Output must not overwrite an input raster')
+        if any(target.is_relative_to(root/folder) for folder in ['src','config','weights','data','scripts','docs','notebooks','assets']):
+            raise ValueError('Write generated rasters outside repository inputs and sources')
+    if superpixel_path and output==Path(superpixel_path).resolve():raise ValueError('Prediction and superpixel paths must differ')
+    configs,_=p.configuration(root,profile)
+    if model_region not in ('ROI1','ROI2','ROI3'):raise ValueError('model_region must be ROI1, ROI2 or ROI3')
+    template=model_region
+    if template not in configs:raise ValueError('This profile is validated only for ROI2; use coarsened for ROI1/ROI3')
+    base=copy.deepcopy(configs[template]);frame=base['source_window']
     with rasterio.open(rgb_path) as f:
         if f.count<3 or f.dtypes[0]!='uint8' or f.crs is None:raise ValueError('RGB must be a georeferenced uint8 raster with3 bands')
+        if abs(f.transform.b)>1e-12 or abs(f.transform.d)>1e-12:raise ValueError('Reproject rotated RGB to a north-up grid')
         shape=f.shape;rgb_profile=f.profile.copy();bounds=f.bounds
     with rasterio.open(ae_path) as f:
         if f.count<64 or f.crs!=rgb_profile['crs']:raise ValueError('AE requires64 bands and the RGB CRS')
@@ -42,6 +53,7 @@ def predict(root,rgb_path,ae_path,model_region,output,split_path=None,backend='a
     def infer(job):
         row,col=job;cfg=copy.deepcopy(base);window=Window(col,row,2048,2048)
         with rasterio.open(rgb_path) as f:
+            if not np.all(f.read_masks([1,2,3],window=window)>0):raise ValueError('RGB contains masked pixels; select a complete valid image extent')
             rgb=np.moveaxis(f.read([1,2,3],window=window),0,-1);local_profile=f.profile.copy()
             local_profile.update(height=2048,width=2048,transform=f.window_transform(window))
         if training_crs==rgb_profile['crs']:
@@ -59,7 +71,8 @@ def predict(root,rgb_path,ae_path,model_region,output,split_path=None,backend='a
         scene.update(objects=ids,original_ids=np.unique(ids),partition_exact=None,segmentation_diagnostics=diagnostics)
         for fn in [p.extract_features,p.gcn_filter,p.classify,p.extract_centers,p.fill_from_centers]:fn(scene)
         record=dict(row=row,col=col,nodes=int(ids.max())+1,initial_seeds=len(scene['clusters']),
-            source_frame=source_frame,worker_stage_seconds=time.perf_counter()-start,
+            source_frame=source_frame,gate_kind=cfg.get('gate_kind','single_binary85'),
+            gate_thresholds=scene.get('gate_thresholds',[cfg['threshold']]),semantic_core_kernel=2*cfg.get('core_radius_pixels',3)+1,worker_stage_seconds=time.perf_counter()-start,
             window_preparation_backend=scene['window_preparation_backend'])
         return scene['final'],ids,record
     compute_start=time.perf_counter();results=ordered_map(infer,jobs,workers);compute_wall=time.perf_counter()-compute_start
@@ -83,7 +96,11 @@ def predict(root,rgb_path,ae_path,model_region,output,split_path=None,backend='a
         spatial_partition=str(split_path) if split_path else None,
         ae_edge_gaps_in_crs_units=gaps,ae_edge_tolerance_in_crs_units=edge_tolerance,
         graph_policy='provided spatial folds; mixed nodes self-only' if split_path else 'new-image inference, one graph per tile',
-        segmentation_parameters=base['segmentation'],threshold=base['threshold'],
+        segmentation_parameters=base['segmentation'],
+        threshold=None if base.get('gate_kind')=='two_stage_vhr' else base['threshold'],
+        gate_score_reject_threshold=1.0 if base.get('gate_kind')=='two_stage_vhr' else None,
+        gate_kind=base.get('gate_kind','single_binary85'),gate_thresholds=records[0]['gate_thresholds'],
+        semantic_core_kernel=2*base.get('core_radius_pixels',3)+1,
         tiles=records)
     output.with_suffix('.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     return result

@@ -14,8 +14,8 @@
     }
   },
   {
-    "name": "USA_A",
-    "scene": "USA_A",
+    "name": "ROI1",
+    "scene": "ROI1",
     "row": 0,
     "col": 0,
     "height": 2048,
@@ -28,8 +28,8 @@
     }
   },
   {
-    "name": "USA_B",
-    "scene": "USA_B",
+    "name": "ROI3",
+    "scene": "ROI3",
     "row": 0,
     "col": 0,
     "height": 2048,

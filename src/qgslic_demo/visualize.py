@@ -21,16 +21,16 @@ def image_panels(count):
     for ax in axes:ax.set_axis_off()
     return fig,axes
 
-USA_COLORS={0:(235,210,60),4:(230,135,50),5:(80,180,70),24:(190,135,50),61:(175,160,130),
+ROI13_COLORS={0:(235,210,60),4:(230,135,50),5:(80,180,70),24:(190,135,50),61:(175,160,130),
             121:(140,140,140),176:(65,145,75),236:(190,115,195)}
 ROI_COLORS={1:(255,160,50),2:(235,210,60),3:(80,180,70),4:(190,135,50),5:(60,135,220),
             6:(30,100,50),7:(220,115,200),8:(165,165,155)}
-USA_NAMES={0:'corn',4:'sorghum',5:'soybeans',24:'winter wheat',61:'fallow / idle',121:'developed',176:'grass / pasture',236:'double crop'}
+ROI13_NAMES={0:'corn',4:'sorghum',5:'soybeans',24:'winter wheat',61:'fallow / idle',121:'developed',176:'grass / pasture',236:'double crop'}
 ROI_NAMES={1:'pineapple',2:'sugarcane',3:'banana',4:'wheat',5:'water',6:'forest',7:'plastic',8:'overland bg.'}
 
 
 def color_classes(scene,values):
-    colors=ROI_COLORS if scene['config']['others_code']==9 else USA_COLORS
+    colors=ROI_COLORS if scene['config']['others_code']==9 else ROI13_COLORS
     image=np.full((*values.shape,3),245,dtype=np.uint8)
     for code,rgb in colors.items():image[values==code]=rgb
     return image
@@ -86,7 +86,8 @@ def stage_figure(scenes,regions,stage,output_root=None):
                 positions=np.column_stack([scene['centroid_x']-region['col'],scene['centroid_y']-region['row']])
                 ax.add_collection(LineCollection(positions[edge.T],colors='cyan',linewidths=.25,alpha=.7))
             elif stage=='probability':
-                ax.imshow(scene['probabilities'][ids],vmin=0,vmax=1,cmap='magma')
+                score=scene.get('gate_score',scene['probabilities'])
+                ax.imshow(score[ids],vmin=0,vmax=2 if 'gate_score' in scene else 1,cmap='magma')
             elif stage=='mask':
                 ax.imshow(rgb);removed=~scene['keep'][ids]
                 overlay=np.zeros((*ids.shape,4));overlay[removed]=[1.,0.,0.,.65];ax.imshow(overlay)
@@ -94,7 +95,7 @@ def stage_figure(scenes,regions,stage,output_root=None):
                 ax.imshow(rgb)
                 yy=scene['center_y']-region['row'];xx=scene['center_x']-region['col']
                 selected=scene['keep']&(yy>=0)&(yy<2048)&(xx>=0)&(xx<2048)
-                colors=ROI_COLORS if scene['config']['others_code']==9 else USA_COLORS
+                colors=ROI_COLORS if scene['config']['others_code']==9 else ROI13_COLORS
                 for code,rgb_code in colors.items():
                     match=selected&(scene['node_prediction']==code)
                     ax.scatter(xx[match],yy[match],s=4,color=np.array(rgb_code)/255)

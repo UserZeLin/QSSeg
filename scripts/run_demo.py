@@ -18,8 +18,8 @@ from qgslic_demo import visualize as v
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--resegment',action='store_true',default=True,
         help='Recompute from RGB (the default; no precomputed partitions are distributed)')
-    parser.add_argument('--scene',choices=['all','ROI2','USA_A','USA_B'],default='all')
-    parser.add_argument('--profile',choices=['coarsened'],default='coarsened')
+    parser.add_argument('--scene',choices=['all','ROI1','ROI2','ROI3'],default='all')
+    parser.add_argument('--profile',choices=['coarsened','proposed'],default='proposed')
     parser.add_argument('--backend',choices=['auto','cpu','cuda'],default='auto')
     parser.add_argument('--workers',type=int,choices=range(1,7),default=1)
     args=parser.parse_args();torch.set_num_threads(4);start=time.monotonic()
@@ -30,6 +30,7 @@ def main():
         warmup(args.backend)
     configs,regions=p.configuration(ROOT,args.profile);scenes={};records=[]
     selected=[(name,cfg) for name,cfg in configs.items() if args.scene in ['all',name]]
+    if not selected:parser.error('Selected scene is not supported by this profile')
     def run_scene(item):
         name,cfg=item;context=p.load_scene(ROOT,name,cfg);context['backend']=args.backend;stages=[]
         for function,kwargs in [(p.quadtree,{}),(p.segment,{'recompute':args.resegment}),(p.extract_features,{}),

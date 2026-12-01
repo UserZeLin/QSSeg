@@ -26,7 +26,8 @@ def configuration(root,profile='coarsened'):
     scenes=json.loads((root/'config/scenes.json').read_text(encoding='utf-8'))
     profile=profile or 'coarsened'
     profiles=json.loads((root/'config/profiles.json').read_text(encoding='utf-8'))
-    if profile not in profiles:raise ValueError('Available profile: coarsened')
+    if profile not in profiles:raise ValueError('Available profiles: '+', '.join(sorted(profiles)))
+    scenes={name:cfg for name,cfg in scenes.items() if name in profiles[profile]}
     for name,cfg in scenes.items():cfg.update(copy.deepcopy(profiles[profile][name]))
     return scenes,json.loads((root/'config/regions.json').read_text(encoding='utf-8'))
 
@@ -60,18 +61,19 @@ def input_figure(root,figure_path,model_region='auto',alphaearth_path=None,segme
             same_grid=profile['crs'] is None or (profile['crs']==f.crs and profile['transform'].almost_equals(f.transform))
             if same_grid and np.array_equal(np.moveaxis(f.read([1,2,3]),0,-1),rgb):
                 matched=name;break
-    if model_region not in ['auto','ROI2','USA']:raise ValueError('MODEL_REGION must be auto, ROI2 or USA.')
+    if segmentation_profile=='proposed' and model_region in ['ROI1','ROI3']:raise ValueError('Proposed is validated only for ROI2')
+    if model_region not in ['auto','ROI1','ROI2','ROI3']:raise ValueError('MODEL_REGION must be auto, ROI1, ROI2 or ROI3.')
     if matched:
-        cfg=copy.deepcopy(configs[matched]);family='ROI2' if cfg['others_code']==9 else 'USA'
-        if model_region not in ['auto',family]:raise ValueError('Chosen model family conflicts with the recognized example.')
+        cfg=copy.deepcopy(configs[matched]);families=['auto','ROI2'] if cfg['others_code']==9 else ['auto','ROI1','ROI3']
+        if model_region not in families:raise ValueError('Chosen model family conflicts with the recognized example.')
         scene=load_scene(root,matched,cfg)
         scene['rgb']=rgb
         if profile['crs'] is not None:scene['profile']=profile
     else:
-        if model_region=='auto':raise ValueError('For a new image, set MODEL_REGION to ROI2 or USA and supply ALPHAEARTH_PATH.')
+        if model_region=='auto':raise ValueError('For a new image, set MODEL_REGION to ROI1, ROI2 or ROI3 and supply ALPHAEARTH_PATH.')
         if profile['crs'] is None:raise ValueError('A new image must be a georeferenced GeoTIFF. PNG can only reuse a recognized bundled image.')
         if alphaearth_path is None:raise ValueError('A new image requires its corresponding ALPHAEARTH_PATH (64 bands).')
-        template_name='ROI2' if model_region=='ROI2' else 'USA_B'
+        template_name=model_region
         cfg=copy.deepcopy(configs[template_name])
         # Keep the exact coordinate semantics learned by the existing weights.
         # For a different CRS, retain the old repository's explicit local-frame fallback.
@@ -131,6 +133,9 @@ def segment(scene,recompute=True):
 
 
 def extract_features(scene):
+    if scene['config'].get('gate_kind')=='two_stage_vhr':
+        from . import proposed
+        return proposed.extract_features(scene)
     ids=scene['objects'];n=int(ids.max())+1
     area=np.bincount(ids.ravel(),minlength=n)
     cy,cx=features.compute_centroids(ids,area)
@@ -170,6 +175,9 @@ def extract_features(scene):
 
 
 def gcn_filter(scene,device='cpu'):
+    if scene['config'].get('gate_kind')=='two_stage_vhr':
+        from . import proposed
+        return proposed.filter_nodes(scene,device)
     ck=torch.load(scene['root']/scene['config']['gcn'],map_location='cpu',weights_only=True)
     model=QuadtreeGCN(ck['in_dim'],ck['hidden'],ck['dropout']).to(device)
     model.load_state_dict(ck['state_dict']);model.eval()
@@ -183,6 +191,9 @@ def gcn_filter(scene,device='cpu'):
 
 
 def classify(scene):
+    if scene['config'].get('gate_kind')=='two_stage_vhr':
+        from . import proposed
+        return proposed.classify(scene)
     """The 85D model classifies objects; this is NOT a 64D AE pixel classifier."""
     ck=torch.load(scene['root']/scene['config']['mlp'],map_location='cpu',weights_only=True)
     model=ObjectMLP(ck['in_dim'],ck['num_classes'],ck['hidden1'],ck['hidden2'],ck['dropout'])
@@ -252,7 +263,12 @@ def export_region(scene,region,output_root):
     ids=crop(scene,region,scene['objects']);final=crop(scene,region,scene['final'])
     write_raster(out/'final_classes.tif',final,profile,NODATA)
     write_raster(out/'superpixel_ids.tif',ids.astype(np.int32),profile,None)
-    write_raster(out/'others_probability.tif',scene['probabilities'][ids].astype(np.float32),profile,-9999.)
+    if 'stage_probabilities' in scene:
+        for number,prob in enumerate(scene['stage_probabilities'],1):
+            write_raster(out/f'others_probability_stage{number}.tif',prob[ids].astype(np.float32),profile,-9999.)
+        write_raster(out/'gate_score.tif',scene['gate_score'][ids].astype(np.float32),profile,-9999.)
+    else:
+        write_raster(out/'others_probability.tif',scene['probabilities'][ids].astype(np.float32),profile,-9999.)
     write_raster(out/'retained_mask.tif',scene['keep'][ids].astype(np.uint8),profile,255)
     from PIL import Image
     from .visualize import color_classes
@@ -270,7 +286,8 @@ def export_region(scene,region,output_root):
         points.append(dict(object_id=int(node),row=row,col=col,window_row=row-region['row'],window_col=col-region['col'],
             source_row=row+scene['config']['source_window']['row'],source_col=col+scene['config']['source_window']['col'],
             x=float(x),y=float(y),retained=bool(scene['keep'][node]),class_code=int(scene['node_prediction'][node]),
-            p_others=float(scene['probabilities'][node]),core_center=bool(scene['center_uses_core'][node]),
+            p_others=float(scene['probabilities'][node]) if 'gate_score' not in scene else None,
+            gate_score=float(scene['gate_score'][node]) if 'gate_score' in scene else None,core_center=bool(scene['center_uses_core'][node]),
             center_inside_window=bool(region['row']<=row<region['row']+2048 and region['col']<=col<region['col']+2048)))
     with (out/'centers.csv').open('w',newline='',encoding='utf-8-sig') as f:
         writer=csv.DictWriter(f,fieldnames=list(points[0]));writer.writeheader();writer.writerows(points)
@@ -279,9 +296,13 @@ def export_region(scene,region,output_root):
     (out/'centers.geojson').write_text(json.dumps(fc,ensure_ascii=False),encoding='utf-8')
     summary=dict(region=region['name'],scene=scene['name'],shape=list(final.shape),
         window=dict(row=region['row'],col=region['col']),visible_objects=len(visible),
-        retained_objects=int(scene['keep'][visible].sum()),threshold=scene['config']['threshold'],
+        retained_objects=int(scene['keep'][visible].sum()),
+        threshold=None if scene['config'].get('gate_kind')=='two_stage_vhr' else scene['config']['threshold'],
+        gate_score_reject_threshold=1.0 if scene['config'].get('gate_kind')=='two_stage_vhr' else None,
         classes=scene['config']['semantic_classes'],initial_seeds=len(scene['initial_centers']),
         segmentation_parameters=scene['config']['segmentation'],
-        source_window=scene['config']['source_window'])
+        source_window=scene['config']['source_window'],
+        gate_kind=scene['config'].get('gate_kind','single_binary85'),
+        gate_thresholds=scene.get('gate_thresholds'),semantic_core_kernel=2*scene['config'].get('core_radius_pixels',3)+1)
     (out/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf-8')
     return summary

@@ -23,7 +23,7 @@ def main():
     entries=[dict(path=p.relative_to(ROOT).as_posix(),bytes=p.stat().st_size,sha256=digest(p)) for p in files()]
     manifest=dict(algorithm='SHA256',release_type='clean_deployment',files=entries,
                   total_bytes=sum(x['bytes'] for x in entries),excluded_directories=sorted(EXCLUDED))
-    (ROOT/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
+    (ROOT/'manifest.json').write_bytes((json.dumps(manifest,indent=2)+'\n').encode('utf-8'))
     if args.zip:
         with zipfile.ZipFile(ROOT.with_suffix('.zip'),'w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as archive:
             for p in files()+[ROOT/'manifest.json']:archive.write(p,ROOT.name+'/'+p.relative_to(ROOT).as_posix())

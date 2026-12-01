@@ -22,12 +22,12 @@
       "parent_width": 5459
     }
   },
-  "USA_A": {
-    "data_dir": "data/USA_A",
+  "ROI1": {
+    "data_dir": "data/ROI1",
     "rgb": "rgb.tif",
     "alphaearth": "alphaearth64.tif",
     "split": "spatial_split.tif",
-    "mlp": "weights/USA_ROI1/core_mlp.pt",
+    "mlp": "weights/ROI1/core_mlp.pt",
     "others_code": 1,
     "semantic_classes": [
       0,
@@ -46,12 +46,12 @@
       "parent_width": 3359
     }
   },
-  "USA_B": {
-    "data_dir": "data/USA_B",
+  "ROI3": {
+    "data_dir": "data/ROI3",
     "rgb": "rgb.tif",
     "alphaearth": "alphaearth64.tif",
     "split": "spatial_split.tif",
-    "mlp": "weights/USA_ROI1/core_mlp.pt",
+    "mlp": "weights/ROI1/core_mlp.pt",
     "others_code": 1,
     "semantic_classes": [
       0,

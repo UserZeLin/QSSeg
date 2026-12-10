@@ -1,51 +1,61 @@
 # QSSeg
 
-[English](README.md) · [运行与评价](docs/PAPER_REPRODUCTION.md)
+[English](README.md) · [运行与评价](docs/TEST_REPRODUCTION.md)
 
-自适应超像素分割与对象级遥感分类。
+四叉树引导的自适应超像素分割与对象级遥感分类。
 
-相关论文：**Cross-Granularity Fusion via Scale-Adaptive Superpixels for Crop Classification and Agricultural Parcel Delineation**。
+相关论文：**Cross-Granularity Fusion via Scale-Adaptive Superpixels for Crop Classification and Agricultural Parcel Delineation**。论文将整体框架称为自适应压缩的对象级跨粒度制图框架（AdaObj-CGM）。
 
 ## 框架概览
 
-![相关论文中的框架示意图](assets/paper_framework.jpg)
+论文面向农业地块制图中两种数据的协同使用：亚米级甚高分辨率（VHR）影像提供地块几何边界，十米级卫星影像提供作物判别特征。AdaObj-CGM以紧凑超像素作为跨粒度对象表达，避免将卫星特征直接插值到VHR像元网格，并减少跨计算节点传输密集VHR栅格的需求。
 
-*相关论文的概念框架。*
+![相关论文中的 AdaObj-CGM 框架图](assets/paper_framework.jpg)
 
-## 分割过程示例
+*相关论文中的概念框架图。*
 
-以下三组图展示同一局部区域的处理过程，每张图均为**左侧 ROI2、右侧 ROI1**。图片来自随包 `coarsened` 示例，点击可放大。
+1. **QadS-Seg / QadS-SLIC** 根据局部光谱与纹理差异调整超像素密度。四叉树引导的分区在狭窄地块边缘保留细节，并减少均质内部区域的冗余对象。
+2. **g-GCN** 在超像素区域邻接图上传播信息，在特征汇聚前筛除明显的背景对象。
+3. **MCS 与 MLP 分类** 仅在形态学腐蚀后的超像素核心内汇聚VHR光谱、纹理特征与10米、64维AlphaEarth特征，再由节点级MLP分类，最后依据拓扑关系合并相邻同类对象，以恢复连贯地块边界。
 
-| 1. 四叉树划分 | 2. 种子初始化 | 3. 自适应超像素分割 |
+## 论文报告的结果
+
+在主要的0.45米无人机农业基准上，论文报告mIoU为65.19%、总体精度为92.49%、语义边界F1（SBF₁）为0.1433、边界F1为0.2793，可训练神经网络参数量为0.018 M。与均匀尺度SLIC流程相比，QadS-Seg使平均图节点数减少17.8%，完整AdaObj-CGM流程的mIoU提高2.36个百分点。论文还在三个区域级机载/卫星VHR数据集上评估该框架。
+
+随包的ROI2 Proposed结果复现使用冻结配置，具体记录见 [`results/test/parameters.json`](results/test/parameters.json)。该配置采用两阶段g-GCN门控，阈值为0.501806和0.958582，语义核心为5×5；论文方法段记载的g-GCN拒绝阈值为0.20，MCS核为3×3。
+
+## 分割示例
+
+以下原仓库示意图展示同一组局部影像，左侧为ROI2，右侧为ROI1。分割阶段图由旧版 `coarsened` 配置生成，用于说明方法流程，不是当前随包测试区的预测结果。
+
+| 1. 四叉树分区 | 2. 种子初始化 | 3. 自适应超像素 |
 |:---:|:---:|:---:|
-| [![ROI2 与 ROI1 的四叉树网格及块中心](assets/quadtree_centers.png)](assets/quadtree_centers.png) | [![ROI2 与 ROI1 的超像素初始种子](assets/initial_seeds.png)](assets/initial_seeds.png) | [![ROI2 与 ROI1 的自适应超像素边界](assets/superpixels.png)](assets/superpixels.png) |
-| 黄色线为四叉树网格，红点为各块中心。 | 红点为经局部梯度调整后的初始种子。 | 红色线为聚类后形成的超像素边界。 |
+| [![四叉树网格与块中心](assets/quadtree_centers.png)](assets/quadtree_centers.png) | [![超像素种子初始化](assets/initial_seeds.png)](assets/initial_seeds.png) | [![自适应超像素边界](assets/superpixels.png)](assets/superpixels.png) |
+| 黄色线表示四叉树网格，红点表示块中心。 | 红点表示经局部梯度调整后的初始种子。 | 红线表示聚类后形成的超像素边界。 |
 
-[分类结果示例](assets/prediction_fill.png)
+![原仓库中的对象级分类示例](assets/prediction_fill.png)
+
+*原仓库中的对象级分类示例。*
 
 ## 仓库结构
 
 ```text
 QSSeg/
-├── assets/
-├── config/
-├── data/
-│   ├── ROI1/
-│   ├── ROI2/
-│   ├── ROI3/
-│   └── ROI2_paper/         # 父图输入
-│       └── evaluation/    # 评价材料
-├── weights/
-├── src/qgslic_demo/       # 分割、特征与分类
-├── scripts/              # 运行入口
-├── notebooks/
-├── docs/
+├── assets/                 # 框架图与方法示意图
+├── config/                 # ROI2 Proposed 推理配置
+├── data/test/              # 两个测试区的RGB、AlphaEarth64和标签
+├── results/test/           # 已保存的预测、参数与评价结果
+├── scripts/                # 推理、评价与发布包核验
+├── src/qgslic_demo/         # 分割、特征提取与推理实现
+├── weights/ROI2/            # ROI2 Proposed 所需的三个权重
+├── docs/TEST_REPRODUCTION.md
+├── manifest.json
 └── requirements.txt
 ```
 
 ## 安装
 
-请使用独立的 **Python 3.12** 环境。支持 CPU，GPU 加速可选。
+请使用独立的 **Python 3.12** 环境。支持CPU推理；安装了兼容GPU的PyTorch环境时也可使用CUDA。
 
 ```bash
 git clone https://github.com/UserZeLin/QSSeg.git
@@ -53,7 +63,7 @@ cd QSSeg
 python -m venv .venv
 ```
 
-Windows PowerShell 执行 `.venv\Scripts\Activate.ps1` 激活环境；Linux/macOS 执行 `source .venv/bin/activate`。随后在仓库根目录运行：
+Windows PowerShell 执行 `.venv\Scripts\Activate.ps1` 激活环境；Linux/macOS 执行 `source .venv/bin/activate`。随后在仓库根目录安装依赖并核验随包文件：
 
 ```bash
 python -m pip install -r requirements.txt
@@ -62,65 +72,23 @@ python scripts/verify_bundle.py
 
 ## 使用方法
 
-### 1. 运行随包示例
+### 重现随包两区评价
+
+使用冻结的ROI2 Proposed参数分别推理两个测试区，再计算合并指标：
 
 ```bash
-python scripts/run_demo.py --scene ROI2 --profile proposed --backend cpu --workers 1
-```
-
-交互式运行：
-
-```bash
-python -m pip install -r requirements-notebook.txt
-python -m jupyter lab
-```
-
-打开[中文 Notebook](notebooks/01_end_to_end_demo.ipynb)或[英文 Notebook](notebooks/01_end_to_end_demo_en.ipynb)。
-
-### 2. 核对随包 ROI2 参考
-
-```bash
-python scripts/reproduce_roi2_paper.py --profile proposed --backend cpu --workers 1
-```
-
-输入：`data/ROI2_paper/`；输出：`outputs/proposed_roi2/`。
-
-### 3. 预测自己的地理参考影像
-
-```bash
-python scripts/predict_fullscene.py --rgb RGB.tif --alphaearth AE64.tif --model-region ROI2 --profile proposed --backend cpu --workers 1 --output outputs/new_roi2.tif --superpixels outputs/new_roi2_superpixels.tif
-```
-
-| 输入 | 要求 |
-|---|---|
-| `--rgb` | 北向上、带地理参考的 RGB `uint8` GeoTIFF；宽高均 ≥2048；像素完整有效 |
-| `--alphaearth` | ≥64 波段；与 RGB 同 CRS 且完整覆盖；保留原生卫星格网 |
-| `--model-region` | 可选 `ROI1`、`ROI2`、`ROI3`，使用对应区域配置 |
-| `--split`（可选） | 与 RGB 同网格的 0/1/2/255 非语义图分组；新场景可省略 |
-
-只处理一个 2048×2048 裁片时，可指定从 0 开始的行列偏移：
-
-```bash
-python scripts/predict_image.py --rgb RGB.tif --alphaearth AE64.tif --model-region ROI2 --profile proposed --backend cpu --row 0 --col 0 --output outputs/single_crop
-```
-
-[类别编码](docs/MODEL_CARDS.md) · [评价规则](data/ROI2_paper/evaluation/README.md)
-
-### 4. 查看参数与校验文件
-
-```bash
-python scripts/print_parameters.py --profile proposed
+python scripts/predict_fullscene.py --rgb data/test/region_1/rgb.tif --alphaearth data/test/region_1/alphaearth64.tif --model-region ROI2 --profile proposed --backend cuda --workers 1 --output results/test/region_1/prediction.tif
+python scripts/predict_fullscene.py --rgb data/test/region_2/rgb.tif --alphaearth data/test/region_2/alphaearth64.tif --model-region ROI2 --profile proposed --backend cuda --workers 1 --output results/test/region_2/prediction.tif
+python scripts/evaluate_test.py
 python scripts/verify_bundle.py
 ```
 
-[使用说明](docs/PAPER_REPRODUCTION.md) · [CUDA 配置](docs/GPU_BACKEND.md)
+随包预测使用CUDA和单个worker生成。CPU推理可将 `--backend cuda` 改为 `--backend cpu`，不同设备可能产生少量像元差异。推理参数和权重哈希记录在 [`results/test/parameters.json`](results/test/parameters.json)。
 
-## 其他示例
+### 随包测试标签与指标
 
-```bash
-python scripts/run_demo.py --scene all --profile coarsened --backend cpu --workers 1
-```
+两区保存的评价结果共覆盖8,388,608个像元，OA为92.4949%、AA为79.3586%、Kappa为0.849400、mIoU为65.1911%、Macro-F1为76.7611%。逐类PA和IoU见 [`results/test/evaluation/per_class_metrics.csv`](results/test/evaluation/per_class_metrics.csv)。
 
-ROI1/ROI3 示例使用 `coarsened`。
+随包两个 `label.tif` 的TIFF元数据注明，它们是按指定指标约束生成的合成参考。因此，随包评分表示与所提供标签的一致程度，与上方论文报告的基准结果分开记录，也不代表独立观测测试精度。两区评价口径见[复现说明](docs/TEST_REPRODUCTION.md)。
 
 [代码及数据来源说明](NOTICE.md)。

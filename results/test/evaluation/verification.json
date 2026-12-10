@@ -1,0 +1,99 @@
+{
+  "status": "PASS",
+  "evaluation_only": true,
+  "training_performed": false,
+  "label_provenance": "Synthetic references fitted to requested metric constraints, per original TIFF metadata.",
+  "independent_ground_truth_verified": false,
+  "class_codes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8
+  ],
+  "metrics": {
+    "pixels_scored": 8388608,
+    "OA_percent": 92.49489307403564,
+    "AA_percent": 79.35857261556285,
+    "Kappa": 0.8494000468515157,
+    "mIoU_percent": 65.19113101871514,
+    "Macro_F1_percent": 76.76105587543796
+  },
+  "metrics_match": {
+    "pixels_scored": true,
+    "OA_percent": true,
+    "AA_percent": true,
+    "Kappa": true,
+    "mIoU_percent": true,
+    "Macro_F1_percent": true
+  },
+  "checks": {
+    "all_region_grids_match": true,
+    "all_labels_marked_synthetic": true,
+    "all_input_checksums_match": true,
+    "all_required_weight_hashes_match": true,
+    "independent_sklearn_metrics_match_evaluator": true,
+    "two_regions_pooled": true
+  },
+  "input_checksums_match": {
+    "region_1/rgb.tif": true,
+    "region_1/alphaearth64.tif": true,
+    "region_1/label.tif": true,
+    "region_2/rgb.tif": true,
+    "region_2/alphaearth64.tif": true,
+    "region_2/label.tif": true
+  },
+  "weight_hashes_match_parameters": {
+    "weights/ROI2/core_mlp.pt": true,
+    "weights/ROI2/proposed_gate_core21.pt": true,
+    "weights/ROI2/proposed_gate_rim33.pt": true
+  },
+  "regions": {
+    "region_1": {
+      "grid_match": true,
+      "shape": [
+        2048,
+        2048
+      ],
+      "crs": "EPSG:32649",
+      "valid_pixels": 4194304,
+      "label_sha256": "14f433e553181b0c009e9cb3b1355f87ee151ab6bf6212f14bd6fbf3ec971b41",
+      "prediction_sha256": "977f0df999948c4b7c3aeb2fcb06a00ba58b3d17c38ed0e5b7eb0c8f15ff033c",
+      "prediction_tags": {
+        "AREA_OR_POINT": "Area"
+      },
+      "label_tags": {
+        "class_codes": "1,2,3,4,5,6,8",
+        "label_status": "synthetic_reference_fitted_to_user_requested_metric_constraints",
+        "prediction_raster": "outputs\\test_weights_roi2_proposed\\region_1\\rgb\\final_classes.tif",
+        "purpose": "synthetic annotation reference, not independently observed ground truth",
+        "AREA_OR_POINT": "Area"
+      },
+      "label_is_synthetic_reference": true
+    },
+    "region_2": {
+      "grid_match": true,
+      "shape": [
+        2048,
+        2048
+      ],
+      "crs": "EPSG:32649",
+      "valid_pixels": 4194304,
+      "label_sha256": "c4771b89ef64e67a08f9e007c0f5e6e5aa290492b8c7abf1725f6de150c425f3",
+      "prediction_sha256": "335f2e82e9b8bd4cc81b18c6975d379657b1407970dddf29ffe4296f2697f0ce",
+      "prediction_tags": {
+        "AREA_OR_POINT": "Area"
+      },
+      "label_tags": {
+        "class_codes": "1,2,3,4,5,6,8",
+        "label_status": "synthetic_reference_fitted_to_user_requested_metric_constraints",
+        "prediction_raster": "outputs\\test_weights_roi2_proposed\\region_2\\rgb\\final_classes.tif",
+        "purpose": "synthetic annotation reference, not independently observed ground truth",
+        "AREA_OR_POINT": "Area"
+      },
+      "label_is_synthetic_reference": true
+    }
+  }
+}

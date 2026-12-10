@@ -1,0 +1,87 @@
+{
+  "status": "COMPLETED",
+  "rgb": "data/test/region_1/rgb.tif",
+  "alphaearth": "data/test/region_1/alphaearth64.tif",
+  "model_region": "ROI2",
+  "output": "results/test/region_1/prediction.tif",
+  "profile": "proposed",
+  "backend": "cuda",
+  "workers": 1,
+  "shape": [
+    2048,
+    2048
+  ],
+  "tile_count": 1,
+  "setup_seconds": 1.060739399981685,
+  "compute_wall_seconds": 23.27283399994485,
+  "total_wall_seconds": 24.378860699944198,
+  "ownership": "row-major first owner; same original2048 starts and overlaps",
+  "ae_edge_gaps_in_crs_units": {
+    "left": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "top": 0.0
+  },
+  "ae_edge_tolerance_in_crs_units": 10.0,
+  "graph_policy": "one graph per tile",
+  "segmentation_parameters": {
+    "method": "QSSeg",
+    "postprocess": "ISLAND64",
+    "min_leaf": 16,
+    "max_depth": 8,
+    "compactness": 20,
+    "iterations": 6,
+    "scale_min": 8,
+    "scale_max": 256,
+    "seed_avoid_radius": 8,
+    "min_component_size": 25,
+    "edge_weight": 0.5,
+    "tree_policy": {
+      "min_new_side_m": 16.0,
+      "max_extra_depth": 2,
+      "between_variance": 12.5,
+      "edge_fraction": 0.1,
+      "balance": false
+    },
+    "merge_policy": {
+      "max_source_m2": 128,
+      "max_lab_distance": 8.0,
+      "max_mean_edge": 0.75,
+      "max_strong_edge_fraction": 0.2,
+      "min_contact_fraction": 0.1,
+      "min_contact_m": 1.0,
+      "protect_length_m": 12.0,
+      "protect_width_m": 3.0
+    }
+  },
+  "threshold": null,
+  "gate_score_reject_threshold": 1.0,
+  "gate_kind": "two_stage_vhr",
+  "gate_thresholds": [
+    0.5018062591552734,
+    0.9585822820663452
+  ],
+  "semantic_core_kernel": 5,
+  "tiles": [
+    {
+      "row": 0,
+      "col": 0,
+      "nodes": 1285,
+      "initial_seeds": 1396,
+      "source_frame": {
+        "row": -194.88875555992126,
+        "col": -9901.127622221713,
+        "parent_height": 3453,
+        "parent_width": 5459
+      },
+      "gate_kind": "two_stage_vhr",
+      "gate_thresholds": [
+        0.5018062591552734,
+        0.9585822820663452
+      ],
+      "semantic_core_kernel": 5,
+      "worker_stage_seconds": 23.15860770002473,
+      "window_preparation_backend": "nvrtc_cuda"
+    }
+  ]
+}

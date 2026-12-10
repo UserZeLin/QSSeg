@@ -1,9 +1,8 @@
 {
   "ROI2": {
-    "data_dir": "data/ROI2",
+    "data_dir": "data/test/region_1",
     "rgb": "rgb.tif",
     "alphaearth": "alphaearth64.tif",
-    "split": "spatial_split.tif",
     "mlp": "weights/ROI2/core_mlp.pt",
     "others_code": 9,
     "semantic_classes": [
@@ -20,54 +19,17 @@
       "col": 0,
       "parent_height": 3453,
       "parent_width": 5459
-    }
-  },
-  "ROI1": {
-    "data_dir": "data/ROI1",
-    "rgb": "rgb.tif",
-    "alphaearth": "alphaearth64.tif",
-    "split": "spatial_split.tif",
-    "mlp": "weights/ROI1/core_mlp.pt",
-    "others_code": 1,
-    "semantic_classes": [
-      0,
-      4,
-      5,
-      24,
-      61,
-      121,
-      176,
-      236
-    ],
-    "source_window": {
-      "row": 281,
-      "col": 88,
-      "parent_height": 5005,
-      "parent_width": 3359
-    }
-  },
-  "ROI3": {
-    "data_dir": "data/ROI3",
-    "rgb": "rgb.tif",
-    "alphaearth": "alphaearth64.tif",
-    "split": "spatial_split.tif",
-    "mlp": "weights/ROI1/core_mlp.pt",
-    "others_code": 1,
-    "semantic_classes": [
-      0,
-      4,
-      5,
-      24,
-      61,
-      121,
-      176,
-      236
-    ],
-    "source_window": {
-      "row": 2782,
-      "col": 1139,
-      "parent_height": 5005,
-      "parent_width": 3359
+    },
+    "training_frame": {
+      "crs": "EPSG:32649",
+      "transform": [
+        0.45,
+        0.0,
+        416822.3089799998,
+        0.0,
+        -0.45,
+        2286506.1148399985
+      ]
     }
   }
 }

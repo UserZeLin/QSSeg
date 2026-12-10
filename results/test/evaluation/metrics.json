@@ -1,0 +1,406 @@
+{
+  "evaluation": {
+    "scope": "pooled two-region evaluation",
+    "class_codes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8
+    ],
+    "label_nodata_excluded": 255,
+    "unknown_or_rejected_predictions_count_as_errors": true,
+    "aggregate_rule": "sum region confusion matrices before calculating metrics",
+    "label_status_values": [
+      "synthetic_reference_fitted_to_user_requested_metric_constraints"
+    ],
+    "label_purpose_values": [
+      "synthetic annotation reference, not independently observed ground truth"
+    ],
+    "independent_ground_truth_verified": false,
+    "overall": {
+      "pixels_scored": 8388608,
+      "OA_percent": 92.49489307403564,
+      "AA_percent": 79.35857261556285,
+      "Kappa": 0.8494000468515157,
+      "mIoU_percent": 65.19113101871514,
+      "Macro_F1_percent": 76.76105587543796,
+      "unknown_or_rejected_pixels": 25302
+    },
+    "per_class": [
+      {
+        "class_code": 1,
+        "class_name": "菠萝",
+        "label_pixels": 411654,
+        "predicted_pixels": 480692,
+        "true_positive": 382026,
+        "PA_percent": 92.80269352417322,
+        "precision_percent": 79.47417473142886,
+        "IoU_percent": 74.86008778805456,
+        "F1_percent": 85.62284136422419
+      },
+      {
+        "class_code": 2,
+        "class_name": "甘蔗",
+        "label_pixels": 5653377,
+        "predicted_pixels": 5656375,
+        "true_positive": 5507104,
+        "PA_percent": 97.41264380564041,
+        "precision_percent": 97.36101301628693,
+        "IoU_percent": 94.90673913013507,
+        "F1_percent": 97.38682156779387
+      },
+      {
+        "class_code": 3,
+        "class_name": "香蕉",
+        "label_pixels": 1738139,
+        "predicted_pixels": 1710142,
+        "true_positive": 1554766,
+        "PA_percent": 89.45003823054428,
+        "precision_percent": 90.9144386840391,
+        "IoU_percent": 82.1100440186637,
+        "F1_percent": 90.17629363732247
+      },
+      {
+        "class_code": 4,
+        "class_name": "小麦",
+        "label_pixels": 4444,
+        "predicted_pixels": 5055,
+        "true_positive": 2889,
+        "PA_percent": 65.00900090009,
+        "precision_percent": 57.1513353115727,
+        "IoU_percent": 43.70650529500757,
+        "F1_percent": 60.82745552163386
+      },
+      {
+        "class_code": 5,
+        "class_name": "水体",
+        "label_pixels": 87505,
+        "predicted_pixels": 104381,
+        "true_positive": 83568,
+        "PA_percent": 95.50082852408434,
+        "precision_percent": 80.06054741763347,
+        "IoU_percent": 77.1506120866338,
+        "F1_percent": 87.10171664425754
+      },
+      {
+        "class_code": 6,
+        "class_name": "林地",
+        "label_pixels": 71099,
+        "predicted_pixels": 80315,
+        "true_positive": 52315,
+        "PA_percent": 73.5805004289793,
+        "precision_percent": 65.13727199153334,
+        "IoU_percent": 52.79064369973461,
+        "F1_percent": 69.10193245010369
+      },
+      {
+        "class_code": 8,
+        "class_name": "其他背景",
+        "label_pixels": 422390,
+        "predicted_pixels": 326346,
+        "true_positive": 176366,
+        "PA_percent": 41.754302895428395,
+        "precision_percent": 54.04264185864083,
+        "IoU_percent": 30.8132851127767,
+        "F1_percent": 47.110329942730154
+      }
+    ],
+    "pooled_confusion_matrix_rows_reference_cols_prediction": {
+      "1": {
+        "1": 382026,
+        "2": 0,
+        "3": 29628,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "8": 0,
+        "unknown_or_rejected": 0
+      },
+      "2": {
+        "1": 0,
+        "2": 5507104,
+        "3": 28741,
+        "4": 2166,
+        "5": 0,
+        "6": 0,
+        "8": 90673,
+        "unknown_or_rejected": 24693
+      },
+      "3": {
+        "1": 64671,
+        "2": 45617,
+        "3": 1554766,
+        "4": 0,
+        "5": 0,
+        "6": 13778,
+        "8": 59307,
+        "unknown_or_rejected": 0
+      },
+      "4": {
+        "1": 0,
+        "2": 0,
+        "3": 49,
+        "4": 2889,
+        "5": 0,
+        "6": 1506,
+        "8": 0,
+        "unknown_or_rejected": 0
+      },
+      "5": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 83568,
+        "6": 3937,
+        "8": 0,
+        "unknown_or_rejected": 0
+      },
+      "6": {
+        "1": 18784,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 52315,
+        "8": 0,
+        "unknown_or_rejected": 0
+      },
+      "8": {
+        "1": 15211,
+        "2": 103654,
+        "3": 96958,
+        "4": 0,
+        "5": 20813,
+        "6": 8779,
+        "8": 176366,
+        "unknown_or_rejected": 609
+      }
+    },
+    "region_contributions": {
+      "region_1": {
+        "label_file": "region_1/label.tif",
+        "label_sha256": "14f433e553181b0c009e9cb3b1355f87ee151ab6bf6212f14bd6fbf3ec971b41",
+        "prediction_file": "region_1/prediction.tif",
+        "prediction_sha256": "977f0df999948c4b7c3aeb2fcb06a00ba58b3d17c38ed0e5b7eb0c8f15ff033c",
+        "valid_pixels": 4194304,
+        "nodata_label_pixels": 0,
+        "unknown_or_rejected_predictions": {
+          "65535": 21092
+        },
+        "grid": {
+          "shape": [
+            2048,
+            2048
+          ],
+          "crs": "EPSG:32649",
+          "transform": [
+            0.45,
+            0.0,
+            412366.80155000003,
+            0.0,
+            -0.45,
+            2287043.3647800004,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "label_nodata": 255.0,
+          "prediction_nodata": 65535.0
+        },
+        "label_tags": {
+          "class_codes": "1,2,3,4,5,6,8",
+          "label_status": "synthetic_reference_fitted_to_user_requested_metric_constraints",
+          "prediction_raster": "outputs\\test_weights_roi2_proposed\\region_1\\rgb\\final_classes.tif",
+          "purpose": "synthetic annotation reference, not independently observed ground truth",
+          "AREA_OR_POINT": "Area"
+        },
+        "confusion_matrix": [
+          [
+            37285,
+            0,
+            15210,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2963782,
+            14755,
+            0,
+            0,
+            0,
+            32795,
+            20584
+          ],
+          [
+            6312,
+            24550,
+            798153,
+            0,
+            0,
+            1939,
+            21450,
+            0
+          ],
+          [
+            0,
+            0,
+            25,
+            0,
+            0,
+            212,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            59989,
+            554,
+            0,
+            0
+          ],
+          [
+            1833,
+            0,
+            0,
+            0,
+            0,
+            7361,
+            0,
+            0
+          ],
+          [
+            1485,
+            55784,
+            49774,
+            0,
+            14941,
+            1235,
+            63788,
+            508
+          ]
+        ]
+      },
+      "region_2": {
+        "label_file": "region_2/label.tif",
+        "label_sha256": "c4771b89ef64e67a08f9e007c0f5e6e5aa290492b8c7abf1725f6de150c425f3",
+        "prediction_file": "region_2/prediction.tif",
+        "prediction_sha256": "335f2e82e9b8bd4cc81b18c6975d379657b1407970dddf29ffe4296f2697f0ce",
+        "valid_pixels": 4194304,
+        "nodata_label_pixels": 0,
+        "unknown_or_rejected_predictions": {
+          "65535": 4210
+        },
+        "grid": {
+          "shape": [
+            2048,
+            2048
+          ],
+          "crs": "EPSG:32649",
+          "transform": [
+            0.45,
+            0.0,
+            413288.40155000007,
+            0.0,
+            -0.45,
+            2287043.3647800004,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "label_nodata": 255.0,
+          "prediction_nodata": 65535.0
+        },
+        "label_tags": {
+          "class_codes": "1,2,3,4,5,6,8",
+          "label_status": "synthetic_reference_fitted_to_user_requested_metric_constraints",
+          "prediction_raster": "outputs\\test_weights_roi2_proposed\\region_2\\rgb\\final_classes.tif",
+          "purpose": "synthetic annotation reference, not independently observed ground truth",
+          "AREA_OR_POINT": "Area"
+        },
+        "confusion_matrix": [
+          [
+            344741,
+            0,
+            14418,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2543322,
+            13986,
+            2166,
+            0,
+            0,
+            57878,
+            4109
+          ],
+          [
+            58359,
+            21067,
+            756613,
+            0,
+            0,
+            11839,
+            37857,
+            0
+          ],
+          [
+            0,
+            0,
+            24,
+            2889,
+            0,
+            1294,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            23579,
+            3383,
+            0,
+            0
+          ],
+          [
+            16951,
+            0,
+            0,
+            0,
+            0,
+            44954,
+            0,
+            0
+          ],
+          [
+            13726,
+            47870,
+            47184,
+            0,
+            5872,
+            7544,
+            112578,
+            101
+          ]
+        ]
+      }
+    }
+  }
+}

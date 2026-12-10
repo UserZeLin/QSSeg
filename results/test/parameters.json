@@ -1,0 +1,114 @@
+{
+  "model_region": "ROI2",
+  "profile": "proposed",
+  "backend": "cuda",
+  "workers": 1,
+  "source_commit": "9441dbf",
+  "inference": "frozen weights, no training",
+  "semantic_core_kernel_pixels": 5,
+  "gate_thresholds": [
+    0.5018062591552734,
+    0.9585822820663452
+  ],
+  "semantic_classes": [
+    {
+      "code": 1,
+      "name": "菠萝"
+    },
+    {
+      "code": 2,
+      "name": "甘蔗"
+    },
+    {
+      "code": 3,
+      "name": "香蕉"
+    },
+    {
+      "code": 4,
+      "name": "小麦"
+    },
+    {
+      "code": 5,
+      "name": "水体"
+    },
+    {
+      "code": 6,
+      "name": "林地"
+    },
+    {
+      "code": 8,
+      "name": "其他背景"
+    }
+  ],
+  "profile_settings": {
+    "profile": "proposed",
+    "threshold": 1.0,
+    "segmentation": {
+      "method": "QSSeg",
+      "postprocess": "ISLAND64",
+      "min_leaf": 16,
+      "max_depth": 8,
+      "compactness": 20,
+      "iterations": 6,
+      "scale_min": 8,
+      "scale_max": 256,
+      "seed_avoid_radius": 8,
+      "min_component_size": 25,
+      "edge_weight": 0.5,
+      "tree_policy": {
+        "min_new_side_m": 16.0,
+        "max_extra_depth": 2,
+        "between_variance": 12.5,
+        "edge_fraction": 0.1,
+        "balance": false
+      },
+      "merge_policy": {
+        "max_source_m2": 128,
+        "max_lab_distance": 8.0,
+        "max_mean_edge": 0.75,
+        "max_strong_edge_fraction": 0.2,
+        "min_contact_fraction": 0.1,
+        "min_contact_m": 1.0,
+        "protect_length_m": 12.0,
+        "protect_width_m": 3.0
+      }
+    },
+    "gate_kind": "two_stage_vhr",
+    "core_radius_pixels": 2,
+    "gate_checkpoints": [
+      "weights/ROI2/proposed_gate_core21.pt",
+      "weights/ROI2/proposed_gate_rim33.pt"
+    ]
+  },
+  "quadtree_descriptor_settings": {
+    "initial_grid": 256,
+    "threshold_multiplier": 0.75,
+    "window_stride": 10,
+    "luminance_weights": [
+      0.2126,
+      0.7152,
+      0.0722
+    ],
+    "gradient_flat_threshold": 0.0016009736880935803,
+    "fft_radial_edges": [
+      0,
+      0.25,
+      0.5,
+      0.75,
+      1.000000000001
+    ],
+    "fft_flat_energy": 1.281558374983981e-06,
+    "minimum_windows": 4
+  },
+  "weights": {
+    "weights/ROI2/core_mlp.pt": {
+      "sha256": "7554f0b121f1f9d412522d89b852fe4e04b2f946035e60523889781390a5fb6c"
+    },
+    "weights/ROI2/proposed_gate_core21.pt": {
+      "sha256": "0a12503d9c7e48af1380d112279aa99f341be9dee81e76801b490e2cc868ca9d"
+    },
+    "weights/ROI2/proposed_gate_rim33.pt": {
+      "sha256": "f9daa68ec6cd6c4f74513737bc5bca1fdad4547448fb41fee113867632ba512e"
+    }
+  }
+}

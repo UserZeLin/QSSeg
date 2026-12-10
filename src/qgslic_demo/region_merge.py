@@ -4,12 +4,6 @@ import numpy as np
 from scipy import ndimage as ndi
 from skimage.measure import label
 
-POLICIES=[dict(name='none',max_source_m2=0),*[
-    dict(name=f'merge{a}',max_source_m2=a,max_lab_distance=8.,max_mean_edge=.75,
-        max_strong_edge_fraction=.20,min_contact_fraction=.10,min_contact_m=1.,
-        protect_length_m=12.,protect_width_m=3.) for a in [256,512,1024]]]
-
-
 def merge_regions(ids,lab,edge,gsd,policy):
     if policy['max_source_m2']==0:return ids.copy(),dict(merges=0,removed_boundary_pixels=0,trace=[])
     cc=label(ids,background=-1,connectivity=1).astype(np.int32)-1

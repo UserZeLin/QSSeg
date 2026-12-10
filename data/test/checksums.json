@@ -1,0 +1,35 @@
+{
+  "algorithm": "SHA256",
+  "files": [
+    {
+      "path": "region_1/rgb.tif",
+      "bytes": 8808793,
+      "sha256": "38d4c8308cf4a6227bace48c91f4228acc2f4dd962222801325565816ff3cfe8"
+    },
+    {
+      "path": "region_1/alphaearth64.tif",
+      "bytes": 1595355,
+      "sha256": "7e99183b8074ab3d72cc97090d4110d4a5a921e9125c912c8d49b182c8c81193"
+    },
+    {
+      "path": "region_1/label.tif",
+      "bytes": 122496,
+      "sha256": "14f433e553181b0c009e9cb3b1355f87ee151ab6bf6212f14bd6fbf3ec971b41"
+    },
+    {
+      "path": "region_2/rgb.tif",
+      "bytes": 8555389,
+      "sha256": "7b61d5c8a359a890d1688c7b0c72e53244cbfb064a85166b5e0c708c878058a2"
+    },
+    {
+      "path": "region_2/alphaearth64.tif",
+      "bytes": 1731444,
+      "sha256": "b5ff76016307a7b22cf817d162b34986586ba508ba8c93410e1cba910cf9f078"
+    },
+    {
+      "path": "region_2/label.tif",
+      "bytes": 152566,
+      "sha256": "c4771b89ef64e67a08f9e007c0f5e6e5aa290492b8c7abf1725f6de150c425f3"
+    }
+  ]
+}

@@ -19,13 +19,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 6600,
-      "sha256": "7d5a2a09c87c528fc3feeac4fc3984f8cd95e82acfdc185d1ec93bbdf7eaac29"
+      "bytes": 6508,
+      "sha256": "914ad84edbf375d9d1d28e2048852309d347f73faff766d4138080444f2f96ff"
     },
     {
       "path": "README.zh-CN.md",
-      "bytes": 5805,
-      "sha256": "9444247dd17ca8a7339b5d263415241bffc047295005cb3c6212f34dd752c0ef"
+      "bytes": 5705,
+      "sha256": "61b6dd95dd67b2637829f920d50ad5821c651fc6a40ded38094ec5b872b11bfc"
     },
     {
       "path": "assets/initial_seeds.png",
@@ -106,46 +106,6 @@
       "path": "data/test/region_2/rgb.tif",
       "bytes": 8555389,
       "sha256": "7b61d5c8a359a890d1688c7b0c72e53244cbfb064a85166b5e0c708c878058a2"
-    },
-    {
-      "path": "data/up/region_1/alphaearth64.tif",
-      "bytes": 1595355,
-      "sha256": "7e99183b8074ab3d72cc97090d4110d4a5a921e9125c912c8d49b182c8c81193"
-    },
-    {
-      "path": "data/up/region_1/reference.tif",
-      "bytes": 249881,
-      "sha256": "b735bdd1b9ba008d302502e99c06cea2a59847e9b8a1d5213ea8221c006697fb"
-    },
-    {
-      "path": "data/up/region_1/rgb.tif",
-      "bytes": 8808793,
-      "sha256": "38d4c8308cf4a6227bace48c91f4228acc2f4dd962222801325565816ff3cfe8"
-    },
-    {
-      "path": "data/up/region_1/superpixel_ids.tif",
-      "bytes": 522002,
-      "sha256": "b13fda9a5dd94d5edb80624995dca055e547da01651ea258fa004e458cb7efb6"
-    },
-    {
-      "path": "data/up/region_2/alphaearth64.tif",
-      "bytes": 1731444,
-      "sha256": "b5ff76016307a7b22cf817d162b34986586ba508ba8c93410e1cba910cf9f078"
-    },
-    {
-      "path": "data/up/region_2/reference.tif",
-      "bytes": 374355,
-      "sha256": "c86c70a6464e9db53ed85409fc98859b3d48a4b5f780c6fb62c6b93f8cf6f1d1"
-    },
-    {
-      "path": "data/up/region_2/rgb.tif",
-      "bytes": 8555389,
-      "sha256": "7b61d5c8a359a890d1688c7b0c72e53244cbfb064a85166b5e0c708c878058a2"
-    },
-    {
-      "path": "data/up/region_2/superpixel_ids.tif",
-      "bytes": 585289,
-      "sha256": "20919684461734bb79e2331df70417d41ef7df82e4abd784f25aa2ed87da7344"
     },
     {
       "path": "docs/TEST_REPRODUCTION.md",
@@ -333,7 +293,7 @@
       "sha256": "f9daa68ec6cd6c4f74513737bc5bca1fdad4547448fb41fee113867632ba512e"
     }
   ],
-  "total_bytes": 49413684,
+  "total_bytes": 26990984,
   "excluded_directories": [
     ".git",
     ".venv",

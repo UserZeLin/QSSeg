@@ -44,6 +44,7 @@ QSSeg/
 ├── assets/                 # Framework and method illustrations
 ├── config/                 # ROI2 Proposed inference configuration
 ├── data/test/              # Two test regions: RGB, AlphaEarth64 and labels
+├── data/up/                # Supplementary external test inputs and reference labels
 ├── results/test/           # Saved predictions, parameters and evaluation
 ├── scripts/                # Inference, evaluation and bundle verification
 ├── src/qgslic_demo/         # Segmentation, feature extraction and inference

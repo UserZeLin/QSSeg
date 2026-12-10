@@ -44,6 +44,7 @@ QSSeg/
 ├── assets/                 # 框架图与方法示意图
 ├── config/                 # ROI2 Proposed 推理配置
 ├── data/test/              # 两个测试区的RGB、AlphaEarth64和标签
+├── data/up/                # 补充外部测试输入及参考标签，与results/test分开
 ├── results/test/           # 已保存的预测、参数与评价结果
 ├── scripts/                # 推理、评价与发布包核验
 ├── src/qgslic_demo/         # 分割、特征提取与推理实现
